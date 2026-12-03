@@ -102,12 +102,13 @@ class AgriGuardChatAgent:
 > **Recommended Rose/Berry Fungicide:** Liquid copper fungicide or Wettable Sulfur (2 g/L) applied to the leaf underside at 7-day intervals."""
 
             # Build rich ChatGPT-style response
-            if primary_key == "Healthy_Crop":
-                response_text = f"""### 🌱 Foliar Health Inspection: Healthy Crop Foliage
+            if primary_key == "Healthy_Crop" or advisory["pathogen_class"] == "None":
+                response_text = f"""### 🌱 Foliar Health Inspection: Healthy {advisory['crop']} Foliage
 
-Hello! I have inspected your leaf image using our **YOLO lesion detection model**. 
+Hello! I have inspected your leaf image using our **YOLO lesion detection model** (`{primary_key}`). 
 
 **Diagnostic Summary:**
+- **Crop Identified:** **{advisory['crop']}**
 - **Status:** **Healthy Foliage** (No pathogenic lesions or insect damage detected)
 - **Diagnostic Confidence:** **{confidence}%**
 - **Affected Leaf Area:** **0.0%** (Stage 0: Pristine Foliage)
@@ -245,7 +246,7 @@ I can assist you with:
 
 if __name__ == '__main__':
     agent = AgriGuardChatAgent()
-    test_img = "e:/CSE471/Data/sample_images/tomato_early_blight_sample.jpg"
+    test_img = os.path.join(parent_dir, "app", "static", "samples", "tomato_early_blight.jpg")
     res = agent.process_consultation("What is wrong with my plant?", image_input=test_img)
     print("Chat Agent Image Consultation Test Passed:")
     print("Has annotated image:", res["annotated_image_b64"] is not None)

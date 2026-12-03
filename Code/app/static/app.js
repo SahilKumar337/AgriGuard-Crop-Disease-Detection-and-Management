@@ -208,27 +208,31 @@ I noticed a temporary interruption communicating with the neural server.
   appendAssistantMessage(fallbackData);
 }
 
-// Quick Sample Loaders
+// Quick Sample Loaders (Real PlantDoc Field Images)
 function loadSamplePrompt(sampleType) {
   const sampleMap = {
     'tomato_early': {
-      path: '/Data/sample_images/tomato_early_blight_sample.jpg',
-      query: 'Please analyze this tomato leaf for early signs of blight.'
+      path: '/static/samples/tomato_early_blight.jpg',
+      query: 'Please analyze this real tomato leaf photo for early blight lesions.'
     },
-    'potato_late': {
-      path: '/Data/sample_images/potato_late_blight_sample.jpg',
-      query: 'Are these lesions on my potato foliage late blight? What chemical should I spray?'
+    'tomato_late': {
+      path: '/static/samples/tomato_late_blight.jpg',
+      query: 'Are these lesions on my tomato foliage late blight? What chemical should I spray?'
     },
     'apple_scab': {
-      path: '/Data/sample_images/apple_scab_sample.jpg',
+      path: '/static/samples/apple_scab.jpg',
       query: 'Inspect my apple leaf scabs and provide IPM treatment recommendations.'
     },
-    'pest_damage': {
-      path: '/Data/sample_images/pest_infestation_sample.jpg',
-      query: 'Identify the pest damage on my maize leaf and give biological controls.'
+    'corn_rust': {
+      path: '/static/samples/corn_rust.jpg',
+      query: 'Identify this rust disease on my corn leaf and recommend treatment.'
+    },
+    'grape_rot': {
+      path: '/static/samples/grape_black_rot.jpg',
+      query: 'Analyze these spots on my grape leaf and recommend black rot control.'
     },
     'healthy_leaf': {
-      path: '/Data/sample_images/tomato_healthy_sample.jpg',
+      path: '/static/samples/healthy_apple_leaf.jpg',
       query: 'Check if this crop foliage is completely healthy.'
     }
   };

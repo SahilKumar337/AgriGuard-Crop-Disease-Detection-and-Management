@@ -35,8 +35,11 @@ ENV/
 *.zip
 RollNo_CropDiseaseDetection/
 Data/real_plantdoc_kaggle/
+Data/agriguard_dataset/
 Code/model/real_plantdoc/
+Code/model/runs/
 runs/
+scratch_check/
 artifacts_build/pdf_preview/
 
 # IDE / OS

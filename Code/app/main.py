@@ -19,8 +19,8 @@ if parent_dir not in sys.path:
     sys.path.append(parent_dir)
 
 from model.chat_agent import AgriGuardChatAgent
-from model.yolo_detector import YOLOCropDetector, YOLO_CLASS_NAMES
-from model.ipm_engine import DISEASE_KNOWLEDGE_BASE, calculate_weather_risk
+from model.yolo_detector import YOLOCropDetector
+from model.ipm_engine import DISEASE_KNOWLEDGE_BASE, calculate_weather_risk, resolve_disease_key
 
 app = FastAPI(
     title="AgriGuard Conversational YOLO Crop Protection API",
@@ -69,11 +69,26 @@ def serve_sw():
 
 @app.get("/api/health")
 def health_check():
+    classes = yolo_detector.get_supported_classes()
+    metrics_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "model", "weights", "yolo_metrics.json")
+    arch = "Ultralytics YOLO Crop Disease Detector"
+    if os.path.exists(metrics_path):
+        try:
+            import json
+            with open(metrics_path, "r", encoding="utf-8") as f:
+                meta = json.load(f)
+            arch = meta.get("model_architecture") or meta.get("architecture") or arch
+        except Exception:
+            pass
     return {
         "status": "healthy",
         "service": "AgriGuard Conversational AI & YOLO Crop Disease Detection",
-        "model_architecture": "Ultralytics YOLOv8n / YOLO11n Lesion Localization Engine",
-        "supported_classes": list(YOLO_CLASS_NAMES.values())
+        "model_architecture": arch,
+        "runtime_backend": getattr(yolo_detector, "backend", "unknown"),
+        "imgsz": getattr(yolo_detector, "imgsz", 416),
+        "weights_path": yolo_detector.weights_path,
+        "num_classes": len(classes),
+        "supported_classes": classes
     }
 
 @app.post("/api/chat")
@@ -120,9 +135,10 @@ async def yolo_detect_endpoint(file: UploadFile = File(...)):
 
 @app.get("/api/weather-risk")
 def get_weather_risk(disease_key: str, temp_c: float = 26.5, humidity_pct: float = 82.0):
-    if disease_key not in DISEASE_KNOWLEDGE_BASE:
+    kb_key, _ = resolve_disease_key(disease_key)
+    if kb_key not in DISEASE_KNOWLEDGE_BASE:
         raise HTTPException(status_code=404, detail="Disease key not found in knowledge base.")
-    risk = calculate_weather_risk(disease_key, temp_c, humidity_pct)
+    risk = calculate_weather_risk(kb_key, temp_c, humidity_pct)
     return {"status": "success", "data": risk}
 
 if __name__ == "__main__":

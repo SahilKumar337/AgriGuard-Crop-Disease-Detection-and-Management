@@ -16,7 +16,6 @@ if parent_dir not in sys.path:
     sys.path.append(parent_dir)
 
 from model.chat_agent import AgriGuardChatAgent
-from model.yolo_detector import YOLO_CLASS_NAMES
 
 def main():
     st.set_page_config(
@@ -63,18 +62,20 @@ I am your multimodal AI crop protection assistant powered by **YOLO Object Detec
         upload_img = st.file_uploader("Or select from gallery:", type=["jpg", "jpeg", "png"])
 
         st.markdown("---")
-        st.subheader("🧪 Quick Test Samples")
+        st.subheader("🧪 Quick Test Samples (Real PlantDoc)")
         sample_choice = st.selectbox(
             "Load benchmark field sample:",
-            ["None", "Tomato Early Blight", "Potato Late Blight", "Apple Scab", "Fall Armyworm Pest", "Healthy Crop Leaf"]
+            ["None", "Tomato Early Blight", "Tomato Late Blight", "Apple Scab", "Corn Rust", "Grape Black Rot", "Healthy Apple Leaf"]
         )
 
+        samples_dir = os.path.join(current_dir, "static", "samples")
         sample_path_map = {
-            "Tomato Early Blight": os.path.join(parent_dir, "..", "Data", "sample_images", "tomato_early_blight_sample.jpg"),
-            "Potato Late Blight": os.path.join(parent_dir, "..", "Data", "sample_images", "potato_late_blight_sample.jpg"),
-            "Apple Scab": os.path.join(parent_dir, "..", "Data", "sample_images", "apple_scab_sample.jpg"),
-            "Fall Armyworm Pest": os.path.join(parent_dir, "..", "Data", "sample_images", "pest_infestation_sample.jpg"),
-            "Healthy Crop Leaf": os.path.join(parent_dir, "..", "Data", "sample_images", "tomato_healthy_sample.jpg")
+            "Tomato Early Blight": os.path.join(samples_dir, "tomato_early_blight.jpg"),
+            "Tomato Late Blight": os.path.join(samples_dir, "tomato_late_blight.jpg"),
+            "Apple Scab": os.path.join(samples_dir, "apple_scab.jpg"),
+            "Corn Rust": os.path.join(samples_dir, "corn_rust.jpg"),
+            "Grape Black Rot": os.path.join(samples_dir, "grape_black_rot.jpg"),
+            "Healthy Apple Leaf": os.path.join(samples_dir, "healthy_apple_leaf.jpg")
         }
 
         if st.button("🗑️ Clear Consultation History"):
