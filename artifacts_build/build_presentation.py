@@ -38,9 +38,14 @@ PASTEL_RULE = RGBColor(185, 206, 193)# #B9CEC1 Soft Sage Divider on Cover/Finale
 TERRA = RGBColor(180, 105, 62)       # #B4693E Soft Warm Pastel Terracotta
 WHITE = RGBColor(27, 50, 39)         # Name prefix ink on soft pastel cover
 
-FONT_SERIF = "Georgia"
-FONT_SANS = "Segoe UI"
-FONT_MONO = "Consolas"
+# Installed Windows 11 Optical Editorial Typefaces + Web Typography Stack
+FONT_HERO = "Sitka Banner"
+FONT_SERIF = "Sitka Display Semibold"
+FONT_SERIF_REG = "Sitka Display"
+FONT_SANS = "Segoe UI Variable Text"
+FONT_SANS_BOLD = "Segoe UI Variable Text Semibold"
+FONT_MONO = "Bahnschrift SemiBold"
+FONT_FOOTER = "Bahnschrift Light"
 
 TOTAL_SLIDES = 10
 
@@ -116,14 +121,14 @@ def render_specimen_panel(specs, title_text, out_name, bg_hex=PAPER_HEX, box_col
                 ty = y1 - 8 if y1 > 28 else y1 + 18 + idx_b * 18
                 ax.text(
                     max(6, min(W * 0.50, x1 + 4)), min(H - 12, max(18, ty)), lbl,
-                    fontsize=8.5, fontweight="bold", color="#FFFFFF",
-                    bbox=dict(boxstyle="square,pad=0.22", facecolor=box_color, edgecolor="none", alpha=0.92),
+                    fontsize=8.5, fontweight="bold", fontfamily="Segoe UI", color="#FFFFFF",
+                    bbox=dict(boxstyle="round,pad=0.22,rounding_size=0.08", facecolor=box_color, edgecolor="none", alpha=0.92),
                 )
-        ax.set_title(caption, fontsize=10.5, fontweight="bold", color="#18181B", pad=7, fontfamily="serif")
+        ax.set_title(caption, fontsize=10.5, fontweight="normal", fontfamily="Palatino Linotype", color="#1B3227", pad=8)
         ax.axis("off")
 
     if title_text:
-        fig.suptitle(title_text, fontsize=11.5, fontweight="bold", color="#18181B", y=0.98, fontfamily="serif")
+        fig.suptitle(title_text, fontsize=12.0, fontweight="bold", fontfamily="Palatino Linotype", color="#1B3227", y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.91] if title_text else None, h_pad=1.2, w_pad=1.2)
     plt.savefig(out_path, dpi=220, facecolor=bg_hex)
     plt.close(fig)
@@ -149,8 +154,8 @@ def render_cover_hero():
             lbl = NAMES[cid] if cid < len(NAMES) else "Wheat Yellow Rust"
             ax.text(
                 max(10, x1 + 6), max(24, y1 - 8), lbl,
-                fontsize=10.0, fontweight="bold", color="#FAF7F0",
-                bbox=dict(boxstyle="square,pad=0.30", facecolor="#2D6A4F", edgecolor="none"),
+                fontsize=10.0, fontweight="bold", fontfamily="Segoe UI", color="#FAF7F0",
+                bbox=dict(boxstyle="round,pad=0.30,rounding_size=0.08", facecolor="#2D6A4F", edgecolor="none"),
             )
     ax.axis("off")
     plt.tight_layout(pad=0.1)
@@ -259,7 +264,12 @@ def add_rule(slide, x, y, w, h=0.015, color=RULE):
     return shp
 
 
-def add_text(slide, x, y, w, h, text, size=14, color=INK, bold=False, align=PP_ALIGN.LEFT, font=FONT_SANS):
+def set_tracking(run, spc_hundredths_pt):
+    if spc_hundredths_pt:
+        run._r.get_or_add_rPr().set("spc", str(int(spc_hundredths_pt)))
+
+
+def add_text(slide, x, y, w, h, text, size=14, color=INK, bold=False, align=PP_ALIGN.LEFT, font=FONT_SANS, tracking=0, line_spacing=1.28):
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -269,17 +279,18 @@ def add_text(slide, x, y, w, h, text, size=14, color=INK, bold=False, align=PP_A
     tf.margin_bottom = Inches(0.02)
     p = tf.paragraphs[0]
     p.alignment = align
-    p.line_spacing = 1.22
+    p.line_spacing = line_spacing
     r = p.add_run()
     r.text = text
     r.font.name = font
     r.font.size = Pt(size)
     r.font.bold = bold
     r.font.color.rgb = color
+    set_tracking(r, tracking)
     return tb
 
 
-def add_bullets(slide, x, y, w, h, items, size=12.8, color=SLATE, prefix_color=INK, space_after=10):
+def add_bullets(slide, x, y, w, h, items, size=12.8, color=SLATE, prefix_color=INK, space_after=11):
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -290,13 +301,13 @@ def add_bullets(slide, x, y, w, h, items, size=12.8, color=SLATE, prefix_color=I
     for i, (pre, body) in enumerate(items):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.space_after = Pt(space_after)
-        p.line_spacing = 1.24
+        p.line_spacing = 1.30
         if pre:
             r1 = p.add_run()
             r1.text = pre
-            r1.font.name = FONT_SANS
+            r1.font.name = FONT_SANS_BOLD
             r1.font.size = Pt(size)
-            r1.font.bold = True
+            r1.font.bold = False
             r1.font.color.rgb = prefix_color
         r2 = p.add_run()
         r2.text = body
@@ -308,16 +319,16 @@ def add_bullets(slide, x, y, w, h, items, size=12.8, color=SLATE, prefix_color=I
 
 def add_header(slide, kicker, title, slide_num):
     set_bg(slide, PAPER_BG)
-    add_text(slide, 0.80, 0.40, 9.5, 0.28, kicker.upper(), size=9.5, color=SAGE, bold=True, font=FONT_MONO)
-    add_text(slide, 0.80, 0.70, 11.7, 0.56, title, size=24, color=INK, bold=True, font=FONT_SERIF)
+    add_text(slide, 0.80, 0.40, 10.5, 0.28, kicker.upper(), size=9.2, color=SAGE, bold=False, font=FONT_MONO, tracking=170)
+    add_text(slide, 0.80, 0.68, 11.7, 0.58, title, size=25.5, color=INK, bold=False, font=FONT_SERIF, tracking=-25, line_spacing=1.12)
     add_rule(slide, 0.80, 1.34, 11.73, 0.015, RULE)
     add_rule(slide, 0.80, 6.96, 11.73, 0.012, RULE)
     add_text(
         slide, 0.80, 7.03, 10.2, 0.28,
-        "AgriGuard  |  Course CSE471 Crop Disease Detection and Treatment Guide  |  Lovely Professional University",
-        size=9.5, color=MUTED, font=FONT_MONO
+        "AGRIGUARD  ·  COURSE CSE471 CROP DISEASE DETECTION  ·  LOVELY PROFESSIONAL UNIVERSITY",
+        size=8.6, color=MUTED, font=FONT_FOOTER, tracking=120
     )
-    add_text(slide, 11.5, 7.03, 1.03, 0.28, f"{slide_num} / {TOTAL_SLIDES}", size=9.5, color=MUTED, bold=True, align=PP_ALIGN.RIGHT, font=FONT_MONO)
+    add_text(slide, 11.5, 7.03, 1.03, 0.28, f"{slide_num}  /  {TOTAL_SLIDES}", size=9.0, color=SAGE, bold=False, align=PP_ALIGN.RIGHT, font=FONT_MONO, tracking=100)
 
 
 def add_pic_clean(slide, img_path, x, y, max_w, max_h):
@@ -341,18 +352,18 @@ def build_pptx(stats, assets):
     # ==================== SLIDE 1: COVER ====================
     s1 = prs.slides.add_slide(blank)
     set_bg(s1, DARK_BG)
-    add_text(s1, 0.85, 0.85, 7.0, 0.30, "COURSE CSE471  |  COMPUTER VISION CAPSTONE PROJECT", size=10, color=SAGE_LIGHT, bold=True, font=FONT_MONO)
-    add_text(s1, 0.85, 1.32, 7.0, 1.00, "AgriGuard", size=54, color=IVORY, bold=True, font=FONT_SERIF)
+    add_text(s1, 0.85, 0.82, 7.0, 0.30, "COURSE CSE471  ·  COMPUTER VISION CAPSTONE PROJECT", size=9.5, color=SAGE, bold=False, font=FONT_MONO, tracking=180)
+    add_text(s1, 0.85, 1.24, 7.0, 1.15, "AgriGuard", size=64, color=INK, bold=False, font=FONT_HERO, tracking=-60, line_spacing=1.0)
     add_text(
-        s1, 0.85, 2.42, 6.9, 0.95,
+        s1, 0.85, 2.48, 6.8, 0.95,
         "Automatic Crop Leaf Disease Finder and Simple Treatment Advice for Farmers",
-        size=20, color=SLATE, font=FONT_SANS
+        size=20.5, color=SLATE, font=FONT_SANS, line_spacing=1.32
     )
-    add_rule(s1, 0.85, 3.55, 1.8, 0.03, SAGE)
+    add_rule(s1, 0.85, 3.60, 1.6, 0.03, SAGE)
 
-    add_text(s1, 0.85, 3.95, 6.9, 0.28, "PROJECT TEAM  |  LOVELY PROFESSIONAL UNIVERSITY", size=9.5, color=SAGE, bold=True, font=FONT_MONO)
+    add_text(s1, 0.85, 3.98, 6.9, 0.28, "PROJECT TEAM  ·  LOVELY PROFESSIONAL UNIVERSITY", size=9.2, color=SAGE, bold=False, font=FONT_MONO, tracking=170)
     add_bullets(
-        s1, 0.85, 4.32, 6.9, 1.85,
+        s1, 0.85, 4.35, 6.9, 1.85,
         [
             ("Sahil Kumar (1245740) — ", "Artificial Intelligence Model Design and Live Website Deployment"),
             ("Amit Singh Sikarwar (12409171) — ", "Crop Treatment Knowledge Base and Weather Risk Rules"),
@@ -361,9 +372,9 @@ def build_pptx(stats, assets):
         size=13, color=SLATE, prefix_color=INK, space_after=9
     )
     add_text(
-        s1, 0.85, 6.72, 7.2, 0.30,
-        "Live Site: agriguard-crop-disease-platform.onrender.com   |   44 Crop Classes",
-        size=10, color=MUTED, font=FONT_MONO
+        s1, 0.85, 6.72, 7.4, 0.30,
+        "LIVE SITE  ·  agriguard-crop-disease-platform.onrender.com  ·  44 CROP CLASSES",
+        size=8.8, color=MUTED, font=FONT_FOOTER, tracking=130
     )
     add_pic_clean(s1, assets["cover_hero"], 8.15, 0.85, 4.40, 5.80)
 
@@ -371,7 +382,7 @@ def build_pptx(stats, assets):
     s2 = prs.slides.add_slide(blank)
     add_header(s2, "01 / Why We Built This Project", "Why Older Plant Scanners Fail Farmers and What AgriGuard Solves", 2)
 
-    add_text(s2, 0.80, 1.68, 5.5, 0.40, "Problems With Existing Tools", size=19, color=TERRA, bold=True, font=FONT_SERIF)
+    add_text(s2, 0.80, 1.66, 5.5, 0.42, "Problems With Existing Tools", size=20, color=TERRA, bold=False, font=FONT_SERIF, tracking=-15)
     add_bullets(
         s2, 0.80, 2.25, 5.55, 4.3,
         [
@@ -385,7 +396,7 @@ def build_pptx(stats, assets):
 
     add_rule(s2, 6.66, 1.68, 0.015, 4.95, RULE)
 
-    add_text(s2, 7.05, 1.68, 5.5, 0.40, "What AgriGuard Delivers", size=19, color=SAGE, bold=True, font=FONT_SERIF)
+    add_text(s2, 7.05, 1.66, 5.5, 0.42, "What AgriGuard Delivers", size=20, color=SAGE, bold=False, font=FONT_SERIF, tracking=-15)
     add_bullets(
         s2, 7.05, 2.25, 5.50, 4.3,
         [
@@ -410,13 +421,13 @@ def build_pptx(stats, assets):
     ]
     for i, (step_num, stitle, sdesc) in enumerate(yolo_steps):
         sx = 0.80 + i * 3.00
-        add_text(s3, sx, 1.82, 2.65, 0.50, step_num, size=24, color=SAGE, bold=True, font=FONT_SERIF)
-        add_rule(s3, sx, 2.48, 0.55, 0.08, SAGE)
-        add_text(s3, sx, 2.80, 2.68, 0.40, stitle, size=15.5, color=INK, bold=True)
-        add_text(s3, sx, 3.28, 2.68, 1.95, sdesc, size=12.3, color=SLATE)
+        add_text(s3, sx, 1.76, 2.65, 0.54, step_num, size=27, color=SAGE, bold=False, font=FONT_SERIF_REG, tracking=-20)
+        add_rule(s3, sx, 2.48, 0.55, 0.06, SAGE)
+        add_text(s3, sx, 2.78, 2.68, 0.40, stitle, size=15.5, color=INK, bold=False, font=FONT_SANS_BOLD)
+        add_text(s3, sx, 3.28, 2.68, 1.95, sdesc, size=12.4, color=SLATE, line_spacing=1.34)
 
     add_rule(s3, 0.80, 5.42, 11.73, 0.015, RULE)
-    add_text(s3, 0.80, 5.58, 5.5, 0.30, "SIMPLE ANALOGY FOR ANYONE", size=9.5, color=SAGE, bold=True, font=FONT_MONO)
+    add_text(s3, 0.80, 5.58, 5.5, 0.30, "SIMPLE ANALOGY FOR ANYONE", size=9.2, color=SAGE, bold=False, font=FONT_MONO, tracking=170)
     add_text(
         s3, 0.80, 5.92, 11.73, 0.85,
         "Older two-stage detectors examine a leaf piece-by-piece (~250 milliseconds per image). You Only Look Once reads the full picture once like a trained plant doctor glancing at a leaf (~12 milliseconds on Graphics Card, under 0.5 seconds on our live free cloud website).",
@@ -459,8 +470,8 @@ def build_pptx(stats, assets):
     ]
     for i, (sv, sl) in enumerate(stats_strip):
         sx = 0.80 + i * 3.00
-        add_text(s5, sx, 1.48, 2.8, 0.52, sv, size=27, color=SAGE if i == 0 else INK, bold=True, font=FONT_SERIF)
-        add_text(s5, sx, 2.04, 2.8, 0.26, sl, size=9.0, color=MUTED, bold=True, font=FONT_MONO)
+        add_text(s5, sx, 1.44, 2.8, 0.56, sv, size=31, color=SAGE if i == 0 else INK, bold=False, font=FONT_SERIF_REG, tracking=-25)
+        add_text(s5, sx, 2.04, 2.8, 0.26, sl, size=8.8, color=MUTED, bold=False, font=FONT_MONO, tracking=150)
 
     add_rule(s5, 0.80, 2.38, 11.73, 0.015, RULE)
     add_pic_clean(s5, assets["specimens"], 0.80, 2.46, 11.73, 2.85)
@@ -487,15 +498,15 @@ def build_pptx(stats, assets):
         ("Crop Support", "29 (No Wheat or Rice)", "44 classes (15 crops)"),
     ]
     y0 = 1.56
-    add_text(s6, 0.80, y0, 1.7, 0.26, "COMPARISON", size=9.0, color=MUTED, bold=True, font=FONT_MONO)
-    add_text(s6, 2.55, y0, 1.9, 0.26, "OLD BASELINE", size=9.0, color=MUTED, bold=True, font=FONT_MONO)
-    add_text(s6, 4.55, y0, 2.3, 0.26, "CHOSEN MODEL", size=9.0, color=SAGE, bold=True, font=FONT_MONO)
+    add_text(s6, 0.80, y0, 1.7, 0.26, "COMPARISON", size=8.8, color=MUTED, bold=False, font=FONT_MONO, tracking=160)
+    add_text(s6, 2.55, y0, 1.9, 0.26, "OLD BASELINE", size=8.8, color=MUTED, bold=False, font=FONT_MONO, tracking=160)
+    add_text(s6, 4.55, y0, 2.3, 0.26, "CHOSEN MODEL", size=8.8, color=SAGE, bold=False, font=FONT_MONO, tracking=160)
     add_rule(s6, 0.80, y0 + 0.28, 6.05, 0.018, INK)
     for idx, (mk, ov, nv) in enumerate(rows_tbl):
         ry = y0 + 0.35 + idx * 0.40
-        add_text(s6, 0.80, ry, 1.7, 0.30, mk, size=11.0, color=INK, bold=True)
-        add_text(s6, 2.55, ry, 1.95, 0.30, ov, size=11.0, color=SLATE)
-        add_text(s6, 4.55, ry, 2.35, 0.30, nv, size=11.0, color=SAGE, bold=True)
+        add_text(s6, 0.80, ry, 1.7, 0.30, mk, size=11.0, color=INK, bold=False, font=FONT_SANS_BOLD)
+        add_text(s6, 2.55, ry, 1.95, 0.30, ov, size=11.0, color=SLATE, font=FONT_SANS)
+        add_text(s6, 4.55, ry, 2.35, 0.30, nv, size=11.0, color=SAGE, bold=False, font=FONT_SANS_BOLD)
         add_rule(s6, 0.80, ry + 0.33, 6.05, 0.01, RULE)
 
     add_bullets(
@@ -522,8 +533,8 @@ def build_pptx(stats, assets):
     ]
     for i, (kv, kl) in enumerate(kpi_items):
         kx = 0.80 + i * 3.00
-        add_text(s7, kx, 1.50, 2.8, 0.56, kv, size=29, color=SAGE if i == 0 else INK, bold=True, font=FONT_SERIF)
-        add_text(s7, kx, 2.10, 2.8, 0.28, kl, size=9.0, color=MUTED, bold=True, font=FONT_MONO)
+        add_text(s7, kx, 1.46, 2.8, 0.60, kv, size=32, color=SAGE if i == 0 else INK, bold=False, font=FONT_SERIF_REG, tracking=-25)
+        add_text(s7, kx, 2.10, 2.8, 0.28, kl, size=8.8, color=MUTED, bold=False, font=FONT_MONO, tracking=150)
 
     add_rule(s7, 0.80, 2.48, 11.73, 0.015, RULE)
 
@@ -539,11 +550,11 @@ def build_pptx(stats, assets):
         ex = 0.80 + i * 3.98
         if i > 0:
             add_rule(s7, ex - 0.20, 2.68, 0.015, 2.55, RULE)
-        add_text(s7, ex, 2.68, 3.65, 0.36, eh, size=15.0, color=ec, bold=True, font=FONT_SERIF)
-        add_text(s7, ex, 3.16, 3.65, 2.05, eb, size=12.2, color=SLATE)
+        add_text(s7, ex, 2.66, 3.65, 0.38, eh, size=16.0, color=ec, bold=False, font=FONT_SERIF, tracking=-15)
+        add_text(s7, ex, 3.16, 3.65, 2.05, eb, size=12.4, color=SLATE, line_spacing=1.34)
 
     add_rule(s7, 0.80, 5.42, 11.73, 0.015, RULE)
-    add_text(s7, 0.80, 5.58, 5.5, 0.30, "SPEED AND COLOR IMPROVEMENTS DURING TRAINING", size=9.5, color=SAGE, bold=True, font=FONT_MONO)
+    add_text(s7, 0.80, 5.58, 5.5, 0.30, "SPEED AND COLOR IMPROVEMENTS DURING TRAINING", size=9.2, color=SAGE, bold=False, font=FONT_MONO, tracking=170)
     add_text(
         s7, 0.80, 5.92, 11.73, 0.85,
         "1. Hardware Feeding Speedup: Tuned parallel image readers (2 background workers, 12 photos per batch) on laptop graphics hardware—lifting utilization from 36% to 99% and cutting each round from 243 to 166 seconds.   2. Color Channel Fix: Preserved exact natural Red-Green-Blue hues so yellow rust spores never turn blue.",
@@ -574,9 +585,9 @@ def build_pptx(stats, assets):
     ]
     coords = [(0.80, 1.72), (4.82, 1.72), (8.94, 1.72), (0.80, 4.42), (4.82, 4.42), (8.94, 4.42)]
     for (nx, ny), (num, nt, nb) in zip(coords, novelties):
-        add_text(s8, nx, ny, 0.65, 0.36, num, size=16, color=SAGE, bold=True, font=FONT_MONO)
-        add_text(s8, nx + 0.55, ny, 3.05, 0.52, nt, size=14.2, color=INK, bold=True, font=FONT_SERIF)
-        add_text(s8, nx + 0.55, ny + 0.62, 3.05, 1.60, nb, size=12.0, color=SLATE)
+        add_text(s8, nx, ny, 0.65, 0.36, num, size=15.5, color=SAGE, bold=False, font=FONT_MONO, tracking=60)
+        add_text(s8, nx + 0.55, ny, 3.05, 0.54, nt, size=15.0, color=INK, bold=False, font=FONT_SERIF, tracking=-15, line_spacing=1.18)
+        add_text(s8, nx + 0.55, ny + 0.64, 3.05, 1.60, nb, size=12.2, color=SLATE, line_spacing=1.32)
 
     # ==================== SLIDE 9: REAL WORLD VALIDATION ====================
     s9 = prs.slides.add_slide(blank)
@@ -585,14 +596,14 @@ def build_pptx(stats, assets):
     add_pic_clean(s9, assets["val_showcase"], 0.80, 1.56, 11.73, 3.65)
     add_rule(s9, 0.80, 5.36, 11.73, 0.015, RULE)
 
-    add_text(s9, 0.80, 5.52, 5.5, 0.30, "BEFORE UPGRADE (29-CLASS NANO MODEL)", size=9.5, color=TERRA, bold=True, font=FONT_MONO)
+    add_text(s9, 0.80, 5.52, 5.5, 0.30, "BEFORE UPGRADE  ·  29-CLASS NANO BASELINE", size=9.0, color=TERRA, bold=False, font=FONT_MONO, tracking=150)
     add_text(
         s9, 0.80, 5.84, 5.55, 0.90,
         "A real Wheat leaf photo searched online was misread as Corn Leaf Blight (66.6% match) because Wheat and Rice did not exist in the dataset.",
         size=12.5, color=SLATE
     )
 
-    add_text(s9, 6.80, 5.52, 5.5, 0.30, "AFTER UPGRADE (LIVE 44-CLASS YOLO26 MEDIUM)", size=9.5, color=SAGE, bold=True, font=FONT_MONO)
+    add_text(s9, 6.80, 5.52, 5.5, 0.30, "AFTER UPGRADE  ·  LIVE 44-CLASS YOLO26 MEDIUM", size=9.0, color=SAGE, bold=False, font=FONT_MONO, tracking=150)
     add_text(
         s9, 6.80, 5.84, 5.70, 0.90,
         "Live cloud website accurately detects that Wheat leaf as Wheat Septoria Leaf Blotch (79.6% match, 16.3% leaf severity, 28 safe waiting days).",
@@ -602,29 +613,29 @@ def build_pptx(stats, assets):
     # ==================== SLIDE 10: DEPLOYMENT AND CLOSING ====================
     s10 = prs.slides.add_slide(blank)
     set_bg(s10, DARK_BG)
-    add_text(s10, 0.85, 0.90, 7.0, 0.30, "09  |  LIVE CLOUD WEBSITE AND FINAL SUMMARY", size=10, color=SAGE, bold=True, font=FONT_MONO)
-    add_text(s10, 0.85, 1.38, 11.5, 0.80, "Live Online and Ready for Real Farmers", size=38, color=INK, bold=True, font=FONT_SERIF)
+    add_text(s10, 0.85, 0.90, 7.0, 0.30, "09  ·  LIVE CLOUD WEBSITE AND FINAL SUMMARY", size=9.5, color=SAGE, bold=False, font=FONT_MONO, tracking=170)
+    add_text(s10, 0.85, 1.34, 11.5, 0.85, "Live Online and Ready for Real Farmers", size=40, color=INK, bold=False, font=FONT_HERO, tracking=-40)
     add_rule(s10, 0.85, 2.38, 11.6, 0.015, PASTEL_RULE)
 
     cols_end = [
         ("BUILT FOR FARMERS",
          "Upload any leaf photograph using a mobile phone camera or laptop, view circled disease spots in under half a second, and follow clear dosage and harvest safety steps."),
         ("CORE TECHNOLOGY",
-         "Python 3.10  |  Ultralytics YOLO26 Medium (640 pixels, 25 training rounds)  |  Compact 78-megabyte neural export running via OpenCV  |  FastAPI Web Server and Visual Heatmaps."),
+         "Python 3.10  ·  Ultralytics YOLO26 Medium (640 pixels, 25 training rounds)  ·  Compact 78-megabyte neural export running via OpenCV  ·  FastAPI Web Server and Visual Heatmaps."),
         ("LIVE ACCESS LINKS",
          "Website: agriguard-crop-disease-platform.onrender.com\nInteractive Documentation: /docs\nSource Repository: github.com/SahilKumar337/AgriGuard"),
     ]
     for i, (eh, eb) in enumerate(cols_end):
         ex = 0.85 + i * 3.98
-        add_text(s10, ex, 2.75, 3.60, 0.30, eh, size=10.5, color=SAGE, bold=True, font=FONT_MONO)
-        add_text(s10, ex, 3.20, 3.60, 2.00, eb, size=13.2, color=SLATE)
+        add_text(s10, ex, 2.75, 3.60, 0.30, eh, size=9.5, color=SAGE, bold=False, font=FONT_MONO, tracking=170)
+        add_text(s10, ex, 3.20, 3.60, 2.00, eb, size=13.2, color=SLATE, line_spacing=1.34)
 
     add_rule(s10, 0.85, 5.48, 11.6, 0.015, PASTEL_RULE)
-    add_text(s10, 0.85, 5.76, 11.6, 0.55, "Thank You  —  Live Website Demonstration and Questions", size=24, color=INK, bold=True, font=FONT_SERIF)
+    add_text(s10, 0.85, 5.74, 11.6, 0.58, "Thank You  —  Live Website Demonstration and Questions", size=25.5, color=INK, bold=False, font=FONT_SERIF, tracking=-20)
     add_text(
         s10, 0.85, 6.40, 11.6, 0.35,
-        "Sahil Kumar (1245740)   |   Amit Singh Sikarwar (12409171)   |   Chahak Singh (12502965)   |   Lovely Professional University",
-        size=11, color=MUTED, font=FONT_MONO
+        "SAHIL KUMAR (1245740)  ·  AMIT SINGH SIKARWAR (12409171)  ·  CHAHAK SINGH (12502965)  ·  LOVELY PROFESSIONAL UNIVERSITY",
+        size=9.0, color=MUTED, font=FONT_FOOTER, tracking=120
     )
 
     out_pptx = os.path.join(ROOT, "AgriGuard_Project_Presentation.pptx")
@@ -646,6 +657,7 @@ def build_html(stats, assets):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AgriGuard — Plain English Project Presentation</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
   :root {{
     --paper: #FAF7F0;
     --obs: #E4EFE8;
@@ -657,9 +669,11 @@ def build_html(stats, assets):
     --terra: #B4693E;
     --rule: #E2DDD2;
     --pastel-rule: #B9CEC1;
+    --font-serif: 'Lora', 'Sitka Display', 'Palatino Linotype', serif;
+    --font-sans: 'Plus Jakarta Sans', 'Segoe UI Variable Text', system-ui, sans-serif;
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{ width: 100%; height: 100%; overflow: hidden; background: var(--paper); font-family: 'Segoe UI', system-ui, sans-serif; color: var(--ink); }}
+  html, body {{ width: 100%; height: 100%; overflow: hidden; background: var(--paper); font-family: var(--font-sans); color: var(--ink); -webkit-font-smoothing: antialiased; }}
   .deck {{ width: 100vw; height: 100vh; position: relative; }}
   .slide {{
     position: absolute; inset: 0; display: none; flex-direction: column;
@@ -669,29 +683,29 @@ def build_html(stats, assets):
   .slide.dark {{ background: var(--obs); color: var(--ink); }}
   @keyframes fadeIn {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
 
-  .kicker {{ font-family: Consolas, monospace; font-size: 12px; letter-spacing: 1.5px; color: var(--sage); font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }}
+  .kicker {{ font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.16em; color: var(--sage); font-weight: 600; text-transform: uppercase; margin-bottom: 6px; }}
   .dark .kicker {{ color: var(--sage); }}
-  h1 {{ font-family: Georgia, serif; font-size: 62px; line-height: 1.05; color: var(--ink); font-weight: 700; margin-bottom: 16px; }}
-  h2 {{ font-family: Georgia, serif; font-size: 32px; line-height: 1.15; color: var(--ink); padding-bottom: 14px; border-bottom: 1px solid var(--rule); }}
-  .footer {{ display: flex; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 10px; font-family: Consolas, monospace; font-size: 12px; color: var(--muted); }}
+  h1 {{ font-family: var(--font-serif); font-size: 68px; line-height: 1.02; letter-spacing: -0.025em; color: var(--ink); font-weight: 600; margin-bottom: 16px; }}
+  h2 {{ font-family: var(--font-serif); font-size: 33px; line-height: 1.15; letter-spacing: -0.015em; font-weight: 600; color: var(--ink); padding-bottom: 14px; border-bottom: 1px solid var(--rule); }}
+  .footer {{ display: flex; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 10px; font-family: var(--font-sans); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }}
 
   .cols-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; flex: 1; padding-top: 20px; min-height: 0; }}
   .cols-3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; flex: 1; padding-top: 22px; min-height: 0; }}
   .cols-4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; flex: 1; padding-top: 24px; min-height: 0; }}
   .divider-left {{ border-left: 1px solid var(--rule); padding-left: 36px; }}
   ul.clean {{ list-style: none; }}
-  ul.clean li {{ margin-bottom: 16px; font-size: 15.5px; line-height: 1.55; color: var(--slate); }}
-  ul.clean li strong {{ color: var(--ink); }}
+  ul.clean li {{ margin-bottom: 16px; font-size: 15.5px; line-height: 1.62; color: var(--slate); }}
+  ul.clean li strong {{ color: var(--ink); font-weight: 600; }}
 
-  .step-num {{ font-family: Georgia, serif; font-size: 30px; color: var(--sage); font-weight: 700; border-bottom: 4px solid var(--sage); display: inline-block; padding-bottom: 4px; margin-bottom: 10px; }}
+  .step-num {{ font-family: var(--font-serif); font-size: 31px; color: var(--sage); font-weight: 600; letter-spacing: -0.01em; border-bottom: 3px solid var(--sage); display: inline-block; padding-bottom: 4px; margin-bottom: 10px; }}
   .stat-row {{ display: flex; gap: 52px; padding: 14px 0; border-bottom: 1px solid var(--rule); }}
-  .stat-val {{ font-family: Georgia, serif; font-size: 36px; font-weight: 700; color: var(--ink); }}
-  .stat-lbl {{ font-family: Consolas, monospace; font-size: 11px; letter-spacing: 1px; color: var(--muted); margin-top: 3px; }}
+  .stat-val {{ font-family: var(--font-serif); font-size: 38px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }}
+  .stat-lbl {{ font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }}
 
   table {{ width: 100%; border-collapse: collapse; }}
-  th {{ text-align: left; font-family: Consolas, monospace; font-size: 11px; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 9px 6px; letter-spacing: 1px; }}
+  th {{ text-align: left; font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 9px 6px; letter-spacing: 0.14em; text-transform: uppercase; }}
   td {{ padding: 11px 6px; border-bottom: 1px solid var(--rule); font-size: 14.5px; color: var(--slate); }}
-  td.em {{ color: var(--sage); font-weight: 700; }}
+  td.em {{ color: var(--sage); font-weight: 600; }}
 
   .cross-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); flex: 1; margin: 16px 0; min-height: 0; }}
   .cross-cell {{ padding: 20px 26px; }}
@@ -702,8 +716,8 @@ def build_html(stats, assets):
   .nav-controls {{
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     display: flex; align-items: center; gap: 12px; z-index: 99;
-    background: rgba(45, 106, 79, 0.90); padding: 6px 14px; border-radius: 99px; color: #FAF7F0;
-    font-family: Consolas, monospace; font-size: 12px;
+    background: rgba(45, 106, 79, 0.92); padding: 6px 14px; border-radius: 99px; color: #FAF7F0;
+    font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.08em;
   }}
   .nav-btn {{ background: none; border: none; color: #F6F4EE; cursor: pointer; font-size: 15px; padding: 3px 8px; }}
   .progress {{ position: fixed; top: 0; left: 0; height: 3px; background: var(--sage); z-index: 100; transition: width 0.2s; }}
@@ -726,7 +740,7 @@ def build_html(stats, assets):
           <strong style="color:var(--ink);">Amit Singh Sikarwar (12409171)</strong> — Crop Treatment Rules and Weather Alerts<br>
           <strong style="color:var(--ink);">Chahak Singh (12502965)</strong> — Mobile User Interface and Quality Testing
         </p>
-        <p style="font-family:Consolas,monospace;font-size:12px;color:var(--muted);margin-top:26px;">Live Site: agriguard-crop-disease-platform.onrender.com • 44 Crop Classes</p>
+        <p style="font-family:var(--font-sans);letter-spacing:0.12em;text-transform:uppercase;font-size:11px;color:var(--muted);margin-top:26px;">Live Site: agriguard-crop-disease-platform.onrender.com • 44 Crop Classes</p>
       </div>
       <div style="height:82%;display:flex;align-items:center;justify-content:center;"><img class="fig" src="{b64_hero}" alt="Wheat leaf disease specimen"></div>
     </div>
@@ -736,7 +750,7 @@ def build_html(stats, assets):
     <div><div class="kicker">01 / Why We Built This Project</div><h2>Why Older Plant Scanners Fail Farmers and What AgriGuard Solves</h2></div>
     <div class="cols-2">
       <div>
-        <h3 style="font-family:Georgia,serif;color:var(--terra);font-size:21px;margin-bottom:16px;">Problems With Existing Tools</h3>
+        <h3 style="font-family:var(--font-serif);font-weight:600;color:var(--terra);font-size:21px;margin-bottom:16px;">Problems With Existing Tools</h3>
         <ul class="clean">
           <li><strong>Missing Staple Grain Crops:</strong> Common datasets include tomato and apple leaves, but zero Wheat or Rice leaves—causing older models to confuse Wheat for Corn.</li>
           <li><strong>Laboratory Photos Fail Outdoors:</strong> Models trained on white studio tables struggle when farmers take photos in sunlight, soil, and shadows.</li>
@@ -745,7 +759,7 @@ def build_html(stats, assets):
         </ul>
       </div>
       <div class="divider-left">
-        <h3 style="font-family:Georgia,serif;color:var(--sage);font-size:21px;margin-bottom:16px;">What AgriGuard Delivers</h3>
+        <h3 style="font-family:var(--font-serif);font-weight:600;color:var(--sage);font-size:21px;margin-bottom:16px;">What AgriGuard Delivers</h3>
         <ul class="clean">
           <li><strong>44 Conditions Across 15 Crops:</strong> Recognizes real outdoor field photos of Vegetables, Fruits, Wheat, and Rice plants together.</li>
           <li><strong>High-Detail Spot Finder (640 by 640 pixels):</strong> Uses special focus layers to circle even tiny rust and leaf blotch spots cleanly.</li>
@@ -841,9 +855,9 @@ def build_html(stats, assets):
       <div><div class="stat-val">5.44 to 1.65</div><div class="stat-lbl">ERROR LOSS REDUCTION</div></div>
     </div>
     <div class="cols-3">
-      <div><h3 style="font-family:Georgia,serif;color:var(--terra);margin-bottom:10px;">15 Rounds (Too Short)</h3><p style="font-size:14.5px;color:var(--slate);line-height:1.55;">Stopped at 59.7% accuracy. Across 44 visually similar plant conditions, the network needed more study passes to tell subtle rust and blotch spots apart.</p></div>
-      <div class="divider-left"><h3 style="font-family:Georgia,serif;color:var(--sage);margin-bottom:10px;">25 Rounds (Chosen Sweet Spot)</h3><p style="font-size:14.5px;color:var(--slate);line-height:1.55;">Reached 64.2% test accuracy using gradual learning slowdown plus studying full, un-cropped leaf images for the final 5 rounds cleanly.</p></div>
-      <div class="divider-left"><h3 style="font-family:Georgia,serif;color:var(--slate);margin-bottom:10px;">60+ Rounds (Too Long)</h3><p style="font-size:14.5px;color:var(--slate);line-height:1.55;">Risks memorizing soil textures on classes with fewer field photographs instead of learning transferable fungal symptoms.</p></div>
+      <div><h3 style="font-family:var(--font-serif);font-weight:600;color:var(--terra);margin-bottom:10px;">15 Rounds (Too Short)</h3><p style="font-size:14.5px;color:var(--slate);line-height:1.55;">Stopped at 59.7% accuracy. Across 44 visually similar plant conditions, the network needed more study passes to tell subtle rust and blotch spots apart.</p></div>
+      <div class="divider-left"><h3 style="font-family:var(--font-serif);font-weight:600;color:var(--sage);margin-bottom:10px;">25 Rounds (Chosen Sweet Spot)</h3><p style="font-size:14.5px;color:var(--slate);line-height:1.55;">Reached 64.2% test accuracy using gradual learning slowdown plus studying full, un-cropped leaf images for the final 5 rounds cleanly.</p></div>
+      <div class="divider-left"><h3 style="font-family:var(--font-serif);font-weight:600;color:var(--slate);margin-bottom:10px;">60+ Rounds (Too Long)</h3><p style="font-size:14.5px;color:var(--slate);line-height:1.55;">Risks memorizing soil textures on classes with fewer field photographs instead of learning transferable fungal symptoms.</p></div>
     </div>
     <div style="border-top:1px solid var(--rule);padding-top:12px;font-size:14px;color:var(--ink);">
       <strong style="color:var(--sage);">Training Speedup and Color Fix:</strong> Tuned parallel data loaders (2 workers, 12 photos per batch) cutting each round from 243 to 166 seconds (99% hardware utilization), and fixed natural Red-Green-Blue hue preservation for yellow rust and brown spots.
@@ -854,12 +868,12 @@ def build_html(stats, assets):
   <section class="slide">
     <div><div class="kicker">07 / Project Novelty</div><h2>Six Practical Innovations Beyond Standard Leaf Classifiers</h2></div>
     <div class="cross-grid">
-      <div class="cross-cell"><div class="kicker">01</div><h3 style="font-family:Georgia,serif;font-size:19px;margin-bottom:8px;">Solves Grain vs. Vegetable Confusion</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">First capstone integration combining PlantDoc orchard crops with Wheat and Rice field leaves inside one 44-class model.</p></div>
-      <div class="cross-cell"><div class="kicker">02</div><h3 style="font-family:Georgia,serif;font-size:19px;margin-bottom:8px;">Confidence-Weighted Decision Rule</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Ranks diagnoses by total confidence sum across boxes rather than raw spot count so stray false dots cannot override true lesions.</p></div>
-      <div class="cross-cell"><div class="kicker">03</div><h3 style="font-family:Georgia,serif;font-size:19px;margin-bottom:8px;">Automatic Leaf Damage Grading</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Combines spot box coverage with leaf green-versus-yellow area analysis to score infection as Healthy, Mild, Moderate, or Severe.</p></div>
-      <div class="cross-cell"><div class="kicker">04</div><h3 style="font-family:Georgia,serif;font-size:19px;margin-bottom:8px;">Safe Spray and Waiting Guidance</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Turns every detection into organic remedies, exact chemical per-liter mixing dosages, and mandatory harvest waiting days.</p></div>
-      <div class="cross-cell"><div class="kicker">05</div><h3 style="font-family:Georgia,serif;font-size:19px;margin-bottom:8px;">Weather Spore Outbreak Alert</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Uses temperature and humidity inputs to warn farmers before warm, wet air causes rapid fungal spread.</p></div>
-      <div class="cross-cell"><div class="kicker">06</div><h3 style="font-family:Georgia,serif;font-size:19px;margin-bottom:8px;">Zero-Framework Cloud Runtime</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Runs the 78-megabyte neural export on plain OpenCV without gigabyte frameworks—staying inside 280 megabytes on free 512-megabyte hosting.</p></div>
+      <div class="cross-cell"><div class="kicker">01</div><h3 style="font-family:var(--font-serif);font-weight:600;font-size:19px;margin-bottom:8px;">Solves Grain vs. Vegetable Confusion</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">First capstone integration combining PlantDoc orchard crops with Wheat and Rice field leaves inside one 44-class model.</p></div>
+      <div class="cross-cell"><div class="kicker">02</div><h3 style="font-family:var(--font-serif);font-weight:600;font-size:19px;margin-bottom:8px;">Confidence-Weighted Decision Rule</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Ranks diagnoses by total confidence sum across boxes rather than raw spot count so stray false dots cannot override true lesions.</p></div>
+      <div class="cross-cell"><div class="kicker">03</div><h3 style="font-family:var(--font-serif);font-weight:600;font-size:19px;margin-bottom:8px;">Automatic Leaf Damage Grading</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Combines spot box coverage with leaf green-versus-yellow area analysis to score infection as Healthy, Mild, Moderate, or Severe.</p></div>
+      <div class="cross-cell"><div class="kicker">04</div><h3 style="font-family:var(--font-serif);font-weight:600;font-size:19px;margin-bottom:8px;">Safe Spray and Waiting Guidance</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Turns every detection into organic remedies, exact chemical per-liter mixing dosages, and mandatory harvest waiting days.</p></div>
+      <div class="cross-cell"><div class="kicker">05</div><h3 style="font-family:var(--font-serif);font-weight:600;font-size:19px;margin-bottom:8px;">Weather Spore Outbreak Alert</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Uses temperature and humidity inputs to warn farmers before warm, wet air causes rapid fungal spread.</p></div>
+      <div class="cross-cell"><div class="kicker">06</div><h3 style="font-family:var(--font-serif);font-weight:600;font-size:19px;margin-bottom:8px;">Zero-Framework Cloud Runtime</h3><p style="font-size:14px;color:var(--slate);line-height:1.5;">Runs the 78-megabyte neural export on plain OpenCV without gigabyte frameworks—staying inside 280 megabytes on free 512-megabyte hosting.</p></div>
     </div>
     <div class="footer"><span>AgriGuard • Course CSE471 • Lovely Professional University</span><span>8 / 10</span></div>
   </section>
@@ -882,8 +896,8 @@ def build_html(stats, assets):
       <div><div class="kicker" style="margin-bottom:10px;">Live Access Links</div><p style="font-size:14.5px;color:var(--slate);line-height:1.6;">Website: agriguard-crop-disease-platform.onrender.com<br>Interactive Documentation: /docs<br>Repository: github.com/SahilKumar337/AgriGuard</p></div>
     </div>
     <div style="border-top:1px solid var(--pastel-rule);padding-top:20px;">
-      <div style="font-family:Georgia,serif;font-size:28px;color:var(--ink);">Thank You — Live Website Demonstration and Questions</div>
-      <div style="font-family:Consolas,monospace;font-size:11.5px;color:var(--muted);margin-top:8px;">Sahil Kumar (1245740) • Amit Singh Sikarwar (12409171) • Chahak Singh (12502965) • Lovely Professional University</div>
+      <div style="font-family:var(--font-serif);font-weight:600;font-size:28px;color:var(--ink);">Thank You — Live Website Demonstration and Questions</div>
+      <div style="font-family:var(--font-sans);letter-spacing:0.12em;text-transform:uppercase;font-size:11px;color:var(--muted);margin-top:8px;">Sahil Kumar (1245740) • Amit Singh Sikarwar (12409171) • Chahak Singh (12502965) • Lovely Professional University</div>
     </div>
   </section>
 
