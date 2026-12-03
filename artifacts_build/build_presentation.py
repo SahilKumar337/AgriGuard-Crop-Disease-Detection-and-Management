@@ -18,24 +18,25 @@ DATASET_DIR = os.path.join(ROOT, "Data", "agriguard_dataset")
 SCRATCH_DIR = os.path.join(ROOT, "scratch_check")
 os.makedirs(SCRATCH_DIR, exist_ok=True)
 
-# Editorial Academic Palette (Warm Stone + Obsidian + Deep Botanical Sage)
-PAPER_HEX = "#F6F4EE"
-OBS_HEX = "#141715"
-SAGE_HEX = "#28543C"
-TERRA_HEX = "#B45309"
-RULE_HEX = "#D8D4CA"
+# Soft Botanical Pastel Palette (Warm Oat Cream + Soft Mint Sage)
+PAPER_HEX = "#FAF7F0"
+OBS_HEX = "#E4EFE8"
+SAGE_HEX = "#2D6A4F"
+TERRA_HEX = "#B4693E"
+RULE_HEX = "#E2DDD2"
 
-DARK_BG = RGBColor(20, 23, 21)       # #141715 Charcoal-Forest
-PAPER_BG = RGBColor(246, 244, 238)   # #F6F4EE Warm Architectural Stone
-INK = RGBColor(24, 24, 27)           # #18181B Deep Charcoal Text
-SLATE = RGBColor(82, 82, 91)         # #52525B Warm Slate Body
-MUTED = RGBColor(113, 113, 122)      # #71717A Subtle Metadata
-SAGE = RGBColor(40, 84, 60)          # #28543C Deep Botanical Sage
-SAGE_LIGHT = RGBColor(110, 231, 183) # #6EE7B7 Light Mint (dark slides only)
-IVORY = RGBColor(246, 244, 238)
-RULE = RGBColor(216, 212, 202)       # #D8D4CA Hairline Divider
-TERRA = RGBColor(180, 83, 9)         # #B45309 Warm Amber Contrast
-WHITE = RGBColor(255, 255, 255)
+DARK_BG = RGBColor(228, 239, 232)    # #E4EFE8 Soft Pastel Mint Mist (Cover & Finale)
+PAPER_BG = RGBColor(250, 247, 240)   # #FAF7F0 Soft Pastel Oat Cream (Content Slides)
+INK = RGBColor(27, 50, 39)           # #1B3227 Deep Forest Charcoal Text
+SLATE = RGBColor(74, 88, 80)         # #4A5850 Soft Botanical Slate
+MUTED = RGBColor(115, 126, 120)      # #737E78 Gentle Pastel Gray-Green
+SAGE = RGBColor(45, 106, 79)         # #2D6A4F Calming Pastel Forest Sage
+SAGE_LIGHT = RGBColor(45, 106, 79)   # #2D6A4F Used on soft pastel cover/ending
+IVORY = RGBColor(27, 50, 39)         # #1B3227 Rich readable title ink on pastel mint
+RULE = RGBColor(226, 221, 210)       # #E2DDD2 Soft Cream Hairline
+PASTEL_RULE = RGBColor(185, 206, 193)# #B9CEC1 Soft Sage Divider on Cover/Finale
+TERRA = RGBColor(180, 105, 62)       # #B4693E Soft Warm Pastel Terracotta
+WHITE = RGBColor(27, 50, 39)         # Name prefix ink on soft pastel cover
 
 FONT_SERIF = "Georgia"
 FONT_SANS = "Segoe UI"
@@ -143,13 +144,13 @@ def render_cover_hero():
         for cid, cx, cy, bw, bh in boxes[:1]:
             x1 = (cx - bw / 2.0) * W
             y1 = (cy - bh / 2.0) * H
-            rect = patches.Rectangle((x1, y1), bw * W, bh * H, linewidth=2.6, edgecolor="#34D399", facecolor="none")
+            rect = patches.Rectangle((x1, y1), bw * W, bh * H, linewidth=2.6, edgecolor="#2D6A4F", facecolor="none")
             ax.add_patch(rect)
             lbl = NAMES[cid] if cid < len(NAMES) else "Wheat Yellow Rust"
             ax.text(
                 max(10, x1 + 6), max(24, y1 - 8), lbl,
-                fontsize=10.0, fontweight="bold", color="#0F172A",
-                bbox=dict(boxstyle="square,pad=0.30", facecolor="#6EE7B7", edgecolor="none"),
+                fontsize=10.0, fontweight="bold", color="#FAF7F0",
+                bbox=dict(boxstyle="square,pad=0.30", facecolor="#2D6A4F", edgecolor="none"),
             )
     ax.axis("off")
     plt.tight_layout(pad=0.1)
@@ -345,11 +346,11 @@ def build_pptx(stats, assets):
     add_text(
         s1, 0.85, 2.42, 6.9, 0.95,
         "Automatic Crop Leaf Disease Finder and Simple Treatment Advice for Farmers",
-        size=20, color=RGBColor(212, 212, 216), font=FONT_SANS
+        size=20, color=SLATE, font=FONT_SANS
     )
-    add_rule(s1, 0.85, 3.55, 1.8, 0.03, SAGE_LIGHT)
+    add_rule(s1, 0.85, 3.55, 1.8, 0.03, SAGE)
 
-    add_text(s1, 0.85, 3.95, 6.9, 0.28, "PROJECT TEAM  |  LOVELY PROFESSIONAL UNIVERSITY", size=9.5, color=SAGE_LIGHT, bold=True, font=FONT_MONO)
+    add_text(s1, 0.85, 3.95, 6.9, 0.28, "PROJECT TEAM  |  LOVELY PROFESSIONAL UNIVERSITY", size=9.5, color=SAGE, bold=True, font=FONT_MONO)
     add_bullets(
         s1, 0.85, 4.32, 6.9, 1.85,
         [
@@ -357,7 +358,7 @@ def build_pptx(stats, assets):
             ("Amit Singh Sikarwar (12409171) — ", "Crop Treatment Knowledge Base and Weather Risk Rules"),
             ("Chahak Singh (12502965) — ", "Mobile User Interface and End-to-End Quality Testing"),
         ],
-        size=13, color=RGBColor(212, 212, 216), prefix_color=WHITE, space_after=9
+        size=13, color=SLATE, prefix_color=INK, space_after=9
     )
     add_text(
         s1, 0.85, 6.72, 7.2, 0.30,
@@ -483,7 +484,7 @@ def build_pptx(stats, assets):
         ("Photo Detail", "416 x 416 pixels", "640 x 640 pixels"),
         ("Benchmark Score", "37.3 general score", "53.1 (+15.8 higher)"),
         ("Export File Size", "Under 10 megabytes", "78.0 megabytes"),
-        ("Crop Support", "29 (No Wheat or Rice)", "44 across 15 crops"),
+        ("Crop Support", "29 (No Wheat or Rice)", "44 classes (15 crops)"),
     ]
     y0 = 1.56
     add_text(s6, 0.80, y0, 1.7, 0.26, "COMPARISON", size=9.0, color=MUTED, bold=True, font=FONT_MONO)
@@ -601,9 +602,9 @@ def build_pptx(stats, assets):
     # ==================== SLIDE 10: DEPLOYMENT AND CLOSING ====================
     s10 = prs.slides.add_slide(blank)
     set_bg(s10, DARK_BG)
-    add_text(s10, 0.85, 0.90, 7.0, 0.30, "09  |  LIVE CLOUD WEBSITE AND FINAL SUMMARY", size=10, color=SAGE_LIGHT, bold=True, font=FONT_MONO)
-    add_text(s10, 0.85, 1.38, 11.5, 0.80, "Live Online and Ready for Real Farmers", size=38, color=IVORY, bold=True, font=FONT_SERIF)
-    add_rule(s10, 0.85, 2.38, 11.6, 0.015, RGBColor(55, 65, 81))
+    add_text(s10, 0.85, 0.90, 7.0, 0.30, "09  |  LIVE CLOUD WEBSITE AND FINAL SUMMARY", size=10, color=SAGE, bold=True, font=FONT_MONO)
+    add_text(s10, 0.85, 1.38, 11.5, 0.80, "Live Online and Ready for Real Farmers", size=38, color=INK, bold=True, font=FONT_SERIF)
+    add_rule(s10, 0.85, 2.38, 11.6, 0.015, PASTEL_RULE)
 
     cols_end = [
         ("BUILT FOR FARMERS",
@@ -615,11 +616,11 @@ def build_pptx(stats, assets):
     ]
     for i, (eh, eb) in enumerate(cols_end):
         ex = 0.85 + i * 3.98
-        add_text(s10, ex, 2.75, 3.60, 0.30, eh, size=10.5, color=SAGE_LIGHT, bold=True, font=FONT_MONO)
-        add_text(s10, ex, 3.20, 3.60, 2.00, eb, size=13.2, color=RGBColor(212, 212, 216))
+        add_text(s10, ex, 2.75, 3.60, 0.30, eh, size=10.5, color=SAGE, bold=True, font=FONT_MONO)
+        add_text(s10, ex, 3.20, 3.60, 2.00, eb, size=13.2, color=SLATE)
 
-    add_rule(s10, 0.85, 5.48, 11.6, 0.015, RGBColor(55, 65, 81))
-    add_text(s10, 0.85, 5.76, 11.6, 0.55, "Thank You  —  Live Website Demonstration and Questions", size=24, color=IVORY, bold=True, font=FONT_SERIF)
+    add_rule(s10, 0.85, 5.48, 11.6, 0.015, PASTEL_RULE)
+    add_text(s10, 0.85, 5.76, 11.6, 0.55, "Thank You  —  Live Website Demonstration and Questions", size=24, color=INK, bold=True, font=FONT_SERIF)
     add_text(
         s10, 0.85, 6.40, 11.6, 0.35,
         "Sahil Kumar (1245740)   |   Amit Singh Sikarwar (12409171)   |   Chahak Singh (12502965)   |   Lovely Professional University",
@@ -646,30 +647,31 @@ def build_html(stats, assets):
 <title>AgriGuard — Plain English Project Presentation</title>
 <style>
   :root {{
-    --paper: #F6F4EE;
-    --obs: #141715;
-    --ink: #18181B;
-    --slate: #52525B;
-    --muted: #71717A;
-    --sage: #28543C;
-    --mint: #6EE7B7;
-    --terra: #B45309;
-    --rule: #D8D4CA;
+    --paper: #FAF7F0;
+    --obs: #E4EFE8;
+    --ink: #1B3227;
+    --slate: #4A5850;
+    --muted: #737E78;
+    --sage: #2D6A4F;
+    --mint: #2D6A4F;
+    --terra: #B4693E;
+    --rule: #E2DDD2;
+    --pastel-rule: #B9CEC1;
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{ width: 100%; height: 100%; overflow: hidden; background: #0E100F; font-family: 'Segoe UI', system-ui, sans-serif; color: var(--ink); }}
+  html, body {{ width: 100%; height: 100%; overflow: hidden; background: var(--paper); font-family: 'Segoe UI', system-ui, sans-serif; color: var(--ink); }}
   .deck {{ width: 100vw; height: 100vh; position: relative; }}
   .slide {{
     position: absolute; inset: 0; display: none; flex-direction: column;
     padding: 40px 64px 36px; background: var(--paper); justify-content: space-between;
   }}
   .slide.active {{ display: flex; animation: fadeIn 0.25s ease; }}
-  .slide.dark {{ background: var(--obs); color: var(--paper); }}
+  .slide.dark {{ background: var(--obs); color: var(--ink); }}
   @keyframes fadeIn {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
 
   .kicker {{ font-family: Consolas, monospace; font-size: 12px; letter-spacing: 1.5px; color: var(--sage); font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }}
-  .dark .kicker {{ color: var(--mint); }}
-  h1 {{ font-family: Georgia, serif; font-size: 62px; line-height: 1.05; color: var(--paper); font-weight: 700; margin-bottom: 16px; }}
+  .dark .kicker {{ color: var(--sage); }}
+  h1 {{ font-family: Georgia, serif; font-size: 62px; line-height: 1.05; color: var(--ink); font-weight: 700; margin-bottom: 16px; }}
   h2 {{ font-family: Georgia, serif; font-size: 32px; line-height: 1.15; color: var(--ink); padding-bottom: 14px; border-bottom: 1px solid var(--rule); }}
   .footer {{ display: flex; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 10px; font-family: Consolas, monospace; font-size: 12px; color: var(--muted); }}
 
@@ -700,7 +702,7 @@ def build_html(stats, assets):
   .nav-controls {{
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     display: flex; align-items: center; gap: 12px; z-index: 99;
-    background: rgba(20, 23, 21, 0.88); padding: 6px 14px; border-radius: 99px; color: #F6F4EE;
+    background: rgba(45, 106, 79, 0.90); padding: 6px 14px; border-radius: 99px; color: #FAF7F0;
     font-family: Consolas, monospace; font-size: 12px;
   }}
   .nav-btn {{ background: none; border: none; color: #F6F4EE; cursor: pointer; font-size: 15px; padding: 3px 8px; }}
@@ -716,15 +718,15 @@ def build_html(stats, assets):
       <div>
         <div class="kicker">Course CSE471 • Computer Vision Capstone Project</div>
         <h1>AgriGuard</h1>
-        <p style="font-size:22px;color:#D4D4D8;line-height:1.4;max-width:640px;">Automatic Crop Leaf Disease Finder and Simple Treatment Advice for Farmers</p>
-        <div style="width:90px;height:3px;background:var(--mint);margin:28px 0;"></div>
+        <p style="font-size:22px;color:var(--slate);line-height:1.4;max-width:640px;">Automatic Crop Leaf Disease Finder and Simple Treatment Advice for Farmers</p>
+        <div style="width:90px;height:3px;background:var(--sage);margin:28px 0;"></div>
         <div class="kicker" style="margin-bottom:10px;">Project Team • Lovely Professional University</div>
-        <p style="font-size:15px;color:#D4D4D8;line-height:1.8;">
-          <strong style="color:#fff;">Sahil Kumar (1245740)</strong> — Artificial Intelligence Model Design and Live Website<br>
-          <strong style="color:#fff;">Amit Singh Sikarwar (12409171)</strong> — Crop Treatment Rules and Weather Alerts<br>
-          <strong style="color:#fff;">Chahak Singh (12502965)</strong> — Mobile User Interface and Quality Testing
+        <p style="font-size:15px;color:var(--slate);line-height:1.8;">
+          <strong style="color:var(--ink);">Sahil Kumar (1245740)</strong> — Artificial Intelligence Model Design and Live Website<br>
+          <strong style="color:var(--ink);">Amit Singh Sikarwar (12409171)</strong> — Crop Treatment Rules and Weather Alerts<br>
+          <strong style="color:var(--ink);">Chahak Singh (12502965)</strong> — Mobile User Interface and Quality Testing
         </p>
-        <p style="font-family:Consolas,monospace;font-size:12px;color:#A1A1AA;margin-top:26px;">Live Site: agriguard-crop-disease-platform.onrender.com • 44 Crop Classes</p>
+        <p style="font-family:Consolas,monospace;font-size:12px;color:var(--muted);margin-top:26px;">Live Site: agriguard-crop-disease-platform.onrender.com • 44 Crop Classes</p>
       </div>
       <div style="height:82%;display:flex;align-items:center;justify-content:center;"><img class="fig" src="{b64_hero}" alt="Wheat leaf disease specimen"></div>
     </div>
@@ -817,7 +819,7 @@ def build_html(stats, assets):
           <tr><td><strong>Photo Detail</strong></td><td>416 by 416 pixels</td><td class="em">640 by 640 pixels (2.4x clearer)</td></tr>
           <tr><td><strong>Benchmark Score</strong></td><td>37.3 score</td><td class="em">53.1 (+15.8 points higher)</td></tr>
           <tr><td><strong>Saved File Size</strong></td><td>Under 10 megabytes</td><td class="em">78.0 megabytes (under 100 megabyte cap)</td></tr>
-          <tr><td><strong>Crop Coverage</strong></td><td>29 classes (No Wheat/Rice)</td><td class="em">44 classes across 15 crops</td></tr>
+          <tr><td><strong>Crop Coverage</strong></td><td>29 classes (No Wheat/Rice)</td><td class="em">44 classes (15 crops)</td></tr>
         </table>
         <ul class="clean" style="margin-top:18px;">
           <li><strong>Why Not Old Nano?</strong> Missing tiny rust spots and confusing Wheat with Corn at 416 pixels.</li>
@@ -873,15 +875,15 @@ def build_html(stats, assets):
   </section>
 
   <section class="slide dark">
-    <div><div class="kicker">09 / Live Cloud Website and Final Summary</div><h2 style="border-bottom-color:#27272A;color:var(--paper);">Live Online and Ready for Real Farmers</h2></div>
+    <div><div class="kicker">09 / Live Cloud Website and Final Summary</div><h2 style="border-bottom-color:var(--pastel-rule);color:var(--ink);">Live Online and Ready for Real Farmers</h2></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:36px;padding:30px 0;flex:1;">
-      <div><div class="kicker" style="margin-bottom:10px;">Built for Farmers</div><p style="font-size:14.5px;color:#D4D4D8;line-height:1.6;">Upload any leaf photo from a phone camera or laptop, view circled disease spots in under half a second, and follow clear care and harvest safety instructions.</p></div>
-      <div><div class="kicker" style="margin-bottom:10px;">Core Technology</div><p style="font-size:14.5px;color:#D4D4D8;line-height:1.6;">Python 3.10 • Ultralytics YOLO26 Medium (640 pixels, 25 training rounds) • Compact 78-megabyte neural file running via OpenCV • FastAPI Web Server and Visual Heatmaps.</p></div>
-      <div><div class="kicker" style="margin-bottom:10px;">Live Access Links</div><p style="font-size:14.5px;color:#D4D4D8;line-height:1.6;">Website: agriguard-crop-disease-platform.onrender.com<br>Interactive Documentation: /docs<br>Repository: github.com/SahilKumar337/AgriGuard</p></div>
+      <div><div class="kicker" style="margin-bottom:10px;">Built for Farmers</div><p style="font-size:14.5px;color:var(--slate);line-height:1.6;">Upload any leaf photo from a phone camera or laptop, view circled disease spots in under half a second, and follow clear care and harvest safety instructions.</p></div>
+      <div><div class="kicker" style="margin-bottom:10px;">Core Technology</div><p style="font-size:14.5px;color:var(--slate);line-height:1.6;">Python 3.10 • Ultralytics YOLO26 Medium (640 pixels, 25 training rounds) • Compact 78-megabyte neural file running via OpenCV • FastAPI Web Server and Visual Heatmaps.</p></div>
+      <div><div class="kicker" style="margin-bottom:10px;">Live Access Links</div><p style="font-size:14.5px;color:var(--slate);line-height:1.6;">Website: agriguard-crop-disease-platform.onrender.com<br>Interactive Documentation: /docs<br>Repository: github.com/SahilKumar337/AgriGuard</p></div>
     </div>
-    <div style="border-top:1px solid #27272A;padding-top:20px;">
-      <div style="font-family:Georgia,serif;font-size:28px;color:var(--paper);">Thank You — Live Website Demonstration and Questions</div>
-      <div style="font-family:Consolas,monospace;font-size:11.5px;color:#A1A1AA;margin-top:8px;">Sahil Kumar (1245740) • Amit Singh Sikarwar (12409171) • Chahak Singh (12502965) • Lovely Professional University</div>
+    <div style="border-top:1px solid var(--pastel-rule);padding-top:20px;">
+      <div style="font-family:Georgia,serif;font-size:28px;color:var(--ink);">Thank You — Live Website Demonstration and Questions</div>
+      <div style="font-family:Consolas,monospace;font-size:11.5px;color:var(--muted);margin-top:8px;">Sahil Kumar (1245740) • Amit Singh Sikarwar (12409171) • Chahak Singh (12502965) • Lovely Professional University</div>
     </div>
   </section>
 
