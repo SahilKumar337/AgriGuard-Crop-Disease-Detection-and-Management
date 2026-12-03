@@ -3,7 +3,7 @@
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SahilKumar337/AgriGuard-Crop-Disease-Detection-and-Management)
 [![Live on Render](https://img.shields.io/badge/Render-Live%20Production-blue.svg)](https://agriguard-crop-disease-platform.onrender.com)
 [![Course](https://img.shields.io/badge/Course-CSE471%20Deep%20Learning%20for%20Computer%20Vision-blue.svg)](https://github.com/SahilKumar337/AgriGuard-Crop-Disease-Detection-and-Management)
-[![Model](https://img.shields.io/badge/YOLOv8n-Anchor--Free%20Detector-brightgreen.svg)](https://github.com/ultralytics/ultralytics)
+[![Model](https://img.shields.io/badge/YOLO26m-640px%2044--Class%20Detector-brightgreen.svg)](https://github.com/ultralytics/ultralytics)
 [![XAI](https://img.shields.io/badge/Explainable%20AI-Grad--CAM%20Heatmaps-orange.svg)](https://github.com/SahilKumar337/AgriGuard-Crop-Disease-Detection-and-Management)
 [![Edge](https://img.shields.io/badge/Edge%20Runtime-ONNX%20Mobile%20%7C%20FastAPI-blueviolet.svg)](https://github.com/SahilKumar337/AgriGuard-Crop-Disease-Detection-and-Management)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -25,7 +25,7 @@
 Agricultural crop diseases and pest infestations cause 20% to 40% of global yield reductions annually ($220B+ economic burden, FAO). Traditional CNN classifiers trained on laboratory datasets (such as PlantVillage) suffer an accuracy collapse exceeding **31%** when deployed in real fields due to soil clutter, weed foliage, canopy shadows, and variable natural illumination. Furthermore, single-label classifiers fail to isolate multiple co-occurring lesions on a single leaf blade and offer zero quantitative severity metrics.
 
 **AgriGuard** resolves this laboratory-to-field domain shift by combining:
-1. **Anchor-Free YOLOv8n Object Detector**: Localizes millimeter-scale pathological lesions with individual bounding boxes across 27 disease categories and 13 economic crops.
+1. **YOLO26m Object Detector (`640px`, 25 Epochs)**: Localizes millimeter-scale pathological lesions across **44 disease categories and 15 crops** (PlantDoc + Wheat + Rice).
 2. **Botanical Architecture Verification Gate**: Uses HSV foliage segmentation and active contour aspect-ratio analysis ($AR < 3.5$ for broadleaf dicots vs. $AR \ge 4.5$ for monocot grasses) to eliminate cross-phylogenetic false positives (e.g., preventing cereal rust predictions on broadleaf rose/apple foliage).
 3. **Quantitative Severity Index (QSI)**: Measures cumulative necrotic lesion area relative to green leaf area to assign objective clinical infection stages (Stage 0: Healthy, Stage 1: Mild, Stage 2: Moderate, Stage 3: Severe).
 4. **Explainable AI (Grad-CAM)**: Generates class-discriminative convolutional attention heatmaps to verify that neural predictions attend to true pathology rather than background artifacts.

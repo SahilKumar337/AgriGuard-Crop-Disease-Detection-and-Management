@@ -62,14 +62,16 @@ I am your multimodal AI crop protection assistant powered by **YOLO Object Detec
         upload_img = st.file_uploader("Or select from gallery:", type=["jpg", "jpeg", "png"])
 
         st.markdown("---")
-        st.subheader("🧪 Quick Test Samples (Real PlantDoc)")
+        st.subheader("🧪 Quick Test Samples (Multi-Crop)")
         sample_choice = st.selectbox(
             "Load benchmark field sample:",
-            ["None", "Tomato Early Blight", "Tomato Late Blight", "Apple Scab", "Corn Rust", "Grape Black Rot", "Healthy Apple Leaf"]
+            ["None", "Wheat Yellow Rust", "Rice Bacterial Blight", "Tomato Early Blight", "Tomato Late Blight", "Apple Scab", "Corn Rust", "Grape Black Rot", "Healthy Apple Leaf"]
         )
 
         samples_dir = os.path.join(current_dir, "static", "samples")
         sample_path_map = {
+            "Wheat Yellow Rust": os.path.join(samples_dir, "wheat_yellow_rust.jpg"),
+            "Rice Bacterial Blight": os.path.join(samples_dir, "rice_blight.jpg"),
             "Tomato Early Blight": os.path.join(samples_dir, "tomato_early_blight.jpg"),
             "Tomato Late Blight": os.path.join(samples_dir, "tomato_late_blight.jpg"),
             "Apple Scab": os.path.join(samples_dir, "apple_scab.jpg"),

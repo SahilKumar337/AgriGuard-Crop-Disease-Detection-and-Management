@@ -58,7 +58,6 @@ class AgriGuardChatAgent:
             lesion_count = yolo_result["lesion_count"]
             confidence = yolo_result["primary_confidence"]
             
-            # Retrieve IPM advisory
             advisory = get_ipm_advisory(
                 disease_key=primary_key,
                 severity_ratio=severity_pct / 100.0,
@@ -66,40 +65,8 @@ class AgriGuardChatAgent:
                 humidity_pct=humidity_pct
             )
 
-            # Botanical Morphology Check (Monocot Grass vs Broadleaf Dicot)
-            is_broadleaf = False
-            try:
-                img_np = np.array(image_input)
-                hsv = cv2.cvtColor(img_np, cv2.COLOR_RGB2HSV)
-                mask = cv2.inRange(hsv, np.array([20, 25, 25]), np.array([95, 255, 255]))
-                cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-                valid_cnts = []
-                for c in cnts:
-                    _, _, cw, ch = cv2.boundingRect(c)
-                    if min(cw, ch) > 30 and cv2.contourArea(c) > 2000:
-                        valid_cnts.append(c)
-                if valid_cnts:
-                    c = max(valid_cnts, key=cv2.contourArea)
-                    _, _, cw, ch = cv2.boundingRect(c)
-                    aspect = max(cw, ch) / max(1, min(cw, ch))
-                    if aspect < 3.5:
-                        is_broadleaf = True
-            except Exception:
-                pass
-
-            # Detect Botanical Mismatch (e.g. Wheat on a serrated broadleaf like Rose/Raspberry)
-            botanical_note = ""
-            crop_display = advisory['crop']
-            disease_display = advisory['disease_name']
-            
-            if "Wheat" in primary_key and is_broadleaf:
-                crop_display = "Rose / Raspberry"
-                disease_display = "Rust (Phragmidium / Gymnoconia)"
-                botanical_note = """
-> 🌿 **Botanical Architecture Intelligence:**
-> **Visual Leaf Structure:** Broad, serrated, pinnately compound leaflets (Dicot / *Rosaceae* family: Rose, Raspberry, or Blackberry), with thorny stems.
-> **Morphological Correction:** Wheat is a linear monocot grass (*Poaceae*). Because this leaf is a broadleaf dicot with characteristic yellow-orange powdery pustules, the true causal pathogen is **Rose Rust (*Phragmidium mucronatum*)** or **Raspberry Orange Rust (*Gymnoconia nitens*)**.
-> **Recommended Rose/Berry Fungicide:** Liquid copper fungicide or Wettable Sulfur (2 g/L) applied to the leaf underside at 7-day intervals."""
+            crop_display = advisory["crop"]
+            disease_display = advisory["disease_name"]
 
             # Build rich ChatGPT-style response
             if primary_key == "Healthy_Crop" or advisory["pathogen_class"] == "None":
@@ -125,18 +92,17 @@ Hello! I have inspected your leaf image using our **YOLO lesion detection model*
                 
                 response_text = f"""### 🔍 YOLO Diagnostic Inspection: {crop_display} {disease_display}
 
-Hello! I have analyzed your leaf photograph using our **YOLOv8/v11 Object Detection Engine**. I have isolated and highlighted **{lesion_count} pathological lesions** on the leaf surface (see bounding boxes above).
+Hello! I have analyzed your leaf photograph using our **YOLO26m Object Detection Engine (44 Classes)**. I have isolated and highlighted **{lesion_count} pathological lesions** on the leaf surface (see bounding boxes above).
 
 ---
 
 #### 📋 Visual Detection & Pathology Profile
 - **Primary Diagnosis:** **{crop_display} {disease_display}**
-- **Causal Organism:** *{advisory['scientific_name'] if crop_display == advisory['crop'] else 'Phragmidium mucronatum / Gymnoconia nitens'}* ({advisory['pathogen_class']})
+- **Causal Organism:** *{advisory['scientific_name']}* ({advisory['pathogen_class']})
 - **Detection Confidence:** **{confidence}%**
 - **Lesion Count:** **{lesion_count} active infection foci localized**
 - **Severity Quantification:** **{severity_pct}% leaf area affected** $\\rightarrow$ **{stage_label}**
 - **Early Visual Marker:** {advisory['early_symptoms']}
-{botanical_note}
 
 ---
 

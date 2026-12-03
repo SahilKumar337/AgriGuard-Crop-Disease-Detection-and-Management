@@ -112,6 +112,7 @@ def train_yolo_model(
         class_list = list(class_names)
 
     metrics = {
+        "model_architecture": f"Ultralytics YOLO26m ({epochs}-Epoch Multi-Crop {len(class_list)} Classes)",
         "architecture": f"Ultralytics {os.path.splitext(os.path.basename(base_model))[0].upper()}",
         "dataset": os.path.basename(os.path.dirname(data_yaml)),
         "epochs_trained": epochs,

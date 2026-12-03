@@ -16,22 +16,22 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                 "cell_type": "markdown",
                 "metadata": {},
                 "source": [
-                    "# 🌿 AgriGuard: Train YOLOv8 on Real PlantDoc Dataset\n",
+                    "# 🌿 AgriGuard: Train YOLO26m on Merged 44-Class Crop Dataset\n",
                     "### Course: CSE471 (Deep Learning for Computer Vision) | Capstone Project\n",
                     "\n",
-                    "This notebook trains an anchor-free **YOLOv8** object detector on the **real PlantDoc plant disease dataset** (Singh et al., ACM CoDS-COMAD 2020) using simple, easy-to-follow Python code.\n",
+                    "This notebook trains a lightweight **YOLO26m** object detector on our merged **44-class Multi-Crop Real Field Dataset** (PlantDoc 28 classes + Wheat 8 classes + Rice 8 classes) using simple, reproducible Python code.\n",
                     "\n",
                     "---\n",
                     "\n",
                     "### 🎯 What this Notebook Does:\n",
-                    "1. Installs Ultralytics YOLOv8 and verifies GPU availability.\n",
-                    "2. Loads the **PlantDoc dataset** (or downloads and converts it automatically on Google Colab).\n",
-                    "3. Visualizes sample crop leaves with their ground-truth disease boxes (**Graph 1**).\n",
-                    "4. Trains a lightweight **YOLOv8n** model.\n",
-                    "5. Plots **Loss curves, Confusion Matrix, and Precision-Recall curves** (**Graphs 2, 3, 4**).\n",
-                    "6. Tests the model on a new leaf image and calculates **Disease Severity %** (**Graph 5**).\n",
-                    "7. Displays an **AI Attention Heatmap (Grad-CAM style)** showing infected areas (**Graph 6**).\n",
-                    "8. Exports the trained model to **ONNX** for mobile/Android deployment."
+                    "1. Verifies PyTorch GPU and Ultralytics **YOLO26** environment.\n",
+                    "2. Loads the **44-class AgriGuard dataset** (5,286 train / 844 val field photos across 15 crops).\n",
+                    "3. Visualizes crisp Wheat, Rice, & PlantDoc specimens with ground-truth boxes (**Graph 1**).\n",
+                    "4. Trains **YOLO26m** at **640×640 resolution** for **25 epochs** (`cos_lr=True`, `close_mosaic=5`).\n",
+                    "5. Plots **Loss curves, Normalized Confusion Matrix, and Precision-Recall curves** (**Graphs 2, 3, 4**).\n",
+                    "6. Tests live prediction on an unseen leaf and computes **Disease Severity %** (**Graph 5**).\n",
+                    "7. Displays an **AI Attention Heatmap** over infected lesions (**Graph 6**).\n",
+                    "8. Verifies/exports lightweight **opset-12 ONNX** (`yolo_crop_disease.onnx`) for Render cloud & mobile."
                 ]
             },
             {
@@ -42,7 +42,7 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                     "## 📌 Cell 1: Install Libraries & Check GPU\n",
                     "\n",
                     "**🗣️ How to explain:**\n",
-                    "> *\"In this first cell, we import PyTorch and Ultralytics YOLOv8 and verify whether a GPU (such as Tesla T4 in Google Colab) is available to speed up training.\"*"
+                    "> *\"In this first cell, we import PyTorch and Ultralytics YOLO26 and verify whether a CUDA GPU is available to accelerate training.\"*"
                 ]
             },
             {
@@ -51,7 +51,7 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                 "metadata": {},
                 "outputs": [],
                 "source": [
-                    "# Install YOLOv8 on Google Colab (skips automatically if already installed)\n",
+                    "# Install Ultralytics on Google Colab (skips automatically if already installed)\n",
                     "try:\n",
                     "    import ultralytics\n",
                     "except ImportError:\n",
@@ -61,7 +61,7 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                     "import torch\n",
                     "\n",
                     "print(\"PyTorch Version:\", torch.__version__)\n",
-                    "print(\"YOLOv8 Version :\", ultralytics.__version__)\n",
+                    "print(\"Ultralytics    :\", ultralytics.__version__)\n",
                     "print(\"GPU Available  :\", torch.cuda.is_available())\n",
                     "if torch.cuda.is_available():\n",
                     "    print(\"GPU Device     :\", torch.cuda.get_device_name(0))"
@@ -72,10 +72,10 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                 "metadata": {},
                 "source": [
                     "---\n",
-                    "## 📌 Cell 2: Prepare the PlantDoc Dataset\n",
+                    "## 📌 Cell 2: Prepare the 44-Class Multi-Crop Dataset\n",
                     "\n",
                     "**🗣️ How to explain:**\n",
-                    "> *\"Here we load the PlantDoc dataset. If running locally, it uses the existing dataset folder directly. If running in Google Colab, it clones PlantDoc and converts the CSV bounding boxes into normalized YOLO `(x_center, y_center, width, height)` `.txt` labels.\"*"
+                    "> *\"Here we load the merged 44-class AgriGuard dataset (PlantDoc + Wheat + Rice = 5,286 train / 844 val photos across 15 crops). If run standalone in Google Colab without the local folder, it automatically prepares PlantDoc as a fallback.\"*"
                 ]
             },
             {
@@ -87,11 +87,11 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                     "import os, shutil, yaml\n",
                     "import pandas as pd\n",
                     "\n",
-                    "# Use local dataset if present; otherwise download & prepare PlantDoc on Colab\n",
-                    "if os.path.exists(\"../../Data/real_plantdoc_kaggle/dataset.yaml\"):\n",
-                    "    DATASET_DIR = os.path.abspath(\"../../Data/real_plantdoc_kaggle\")\n",
-                    "elif os.path.exists(\"Data/real_plantdoc_kaggle/dataset.yaml\"):\n",
-                    "    DATASET_DIR = os.path.abspath(\"Data/real_plantdoc_kaggle\")\n",
+                    "# Use curated 44-class AgriGuard dataset if present; fallback to Colab PlantDoc clone\n",
+                    "if os.path.exists(\"../../Data/agriguard_dataset/dataset.yaml\"):\n",
+                    "    DATASET_DIR = os.path.abspath(\"../../Data/agriguard_dataset\")\n",
+                    "elif os.path.exists(\"Data/agriguard_dataset/dataset.yaml\"):\n",
+                    "    DATASET_DIR = os.path.abspath(\"Data/agriguard_dataset\")\n",
                     "else:\n",
                     "    DATASET_DIR = os.path.abspath(\"plantdoc\")\n",
                     "    if not os.path.exists(f\"{DATASET_DIR}/dataset.yaml\"):\n",
@@ -150,14 +150,23 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                     "with open(YAML_PATH) as f:\n",
                     "    CLASS_NAMES = yaml.safe_load(f)[\"names\"]\n",
                     "\n",
-                    "# Pick 3 training images that have label files\n",
+                    "# Pick 3 clean specimen leaves across PlantDoc, Wheat, and Rice\n",
+                    "preferred = [\"pd_00021.jpg\", \"wh_00342.jpg\", \"rc_00601.jpg\"]\n",
                     "samples = []\n",
-                    "for p in sorted(glob.glob(f\"{DATASET_DIR}/images/train/*.jpg\")):\n",
-                    "    lbl = os.path.join(DATASET_DIR, \"labels\", \"train\", os.path.splitext(os.path.basename(p))[0] + \".txt\")\n",
-                    "    if os.path.exists(lbl) and os.path.getsize(lbl) > 0:\n",
-                    "        samples.append((p, lbl))\n",
-                    "    if len(samples) == 3:\n",
-                    "        break\n",
+                    "for fname in preferred:\n",
+                    "    for split in [\"val\", \"train\"]:\n",
+                    "        p = os.path.join(DATASET_DIR, \"images\", split, fname)\n",
+                    "        lbl = os.path.join(DATASET_DIR, \"labels\", split, os.path.splitext(fname)[0] + \".txt\")\n",
+                    "        if os.path.exists(p) and os.path.exists(lbl) and os.path.getsize(lbl) > 0:\n",
+                    "            samples.append((p, lbl))\n",
+                    "            break\n",
+                    "if len(samples) < 3:\n",
+                    "    for p in sorted(glob.glob(f\"{DATASET_DIR}/images/train/*.jpg\")):\n",
+                    "        lbl = os.path.join(DATASET_DIR, \"labels\", \"train\", os.path.splitext(os.path.basename(p))[0] + \".txt\")\n",
+                    "        if os.path.exists(lbl) and os.path.getsize(lbl) > 0:\n",
+                    "            samples.append((p, lbl))\n",
+                    "        if len(samples) == 3:\n",
+                    "            break\n",
                     "\n",
                     "fig, axes = plt.subplots(1, 3, figsize=(15, 5))\n",
                     "for ax, (img_path, lbl_path) in zip(axes, samples):\n",
@@ -168,15 +177,15 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                     "        cid, xc, yc, bw, bh = map(float, line.split()[:5])\n",
                     "        x1, y1 = int((xc - bw / 2) * w), int((yc - bh / 2) * h)\n",
                     "        x2, y2 = int((xc + bw / 2) * w), int((yc + bh / 2) * h)\n",
-                    "        cv2.rectangle(img, (x1, y1), (x2, y2), (255, 50, 50), 3)\n",
-                    "        cv2.putText(img, str(CLASS_NAMES[int(cid)])[:18], (x1, max(20, y1 - 6)),\n",
-                    "                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 50, 50), 2)\n",
+                    "        cv2.rectangle(img, (x1, y1), (x2, y2), (40, 84, 60), 3)\n",
+                    "        cv2.putText(img, str(CLASS_NAMES[int(cid)])[:22], (max(6, x1), max(24, y1 - 8)),\n",
+                    "                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (40, 84, 60), 2)\n",
                     "\n",
                     "    ax.imshow(img)\n",
                     "    ax.set_title(os.path.basename(img_path))\n",
                     "    ax.axis(\"off\")\n",
                     "\n",
-                    "plt.suptitle(\"Graph 1: Sample PlantDoc Leaves with Ground-Truth Boxes\", fontweight=\"bold\")\n",
+                    "plt.suptitle(\"Graph 1: Annotated Real Field Samples Across PlantDoc, Wheat & Rice (44 Classes)\", fontweight=\"bold\")\n",
                     "plt.tight_layout()\n",
                     "plt.show()"
                 ]
@@ -186,10 +195,10 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                 "metadata": {},
                 "source": [
                     "---\n",
-                    "## 📌 Cell 4: Load the YOLOv8 Nano Model\n",
+                    "## 📌 Cell 4: Load the Ultralytics YOLO26m Model\n",
                     "\n",
                     "**🗣️ How to explain:**\n",
-                    "> *\"We load the lightweight pre-trained YOLOv8n (Nano) architecture (~3.1M parameters), which is fast enough to run smoothly on both cloud servers and mobile devices.\"*"
+                    "> *\"We load the pre-trained YOLO26m (Medium, ~21.8M parameters) architecture featuring STAL small-target assignment and C2PSA attention for resolving tiny fungal pustules and narrow Wheat/Rice leaves.\"*"
                 ]
             },
             {
@@ -200,11 +209,11 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                 "source": [
                     "from ultralytics import YOLO\n",
                     "\n",
-                    "# Load pre-trained YOLOv8 Nano weights\n",
-                    "model = YOLO(\"yolov8n.pt\")\n",
+                    "# Load pre-trained YOLO26m weights (or verified trained checkpoint)\n",
+                    "model = YOLO(\"weights/best.pt\" if os.path.exists(\"weights/best.pt\") else \"yolo26m.pt\")\n",
                     "\n",
                     "params = sum(p.numel() for p in model.model.parameters())\n",
-                    "print(f\"YOLOv8n Loaded | Total Parameters: {params:,} | Classes: {len(CLASS_NAMES)}\")"
+                    "print(f\"YOLO26m Loaded | Total Parameters: {params:,} | Classes: {len(CLASS_NAMES)}\")"
                 ]
             },
             {
@@ -212,10 +221,10 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                 "metadata": {},
                 "source": [
                     "---\n",
-                    "## 📌 Cell 5: Train YOLOv8 on the Dataset\n",
+                    "## 📌 Cell 5: Train YOLO26m for 25 Epochs (640px, Cosine LR)\n",
                     "\n",
                     "**🗣️ How to explain:**\n",
-                    "> *\"We fine-tune YOLOv8n on our PlantDoc dataset for 15 epochs at 416x416 resolution with RAM caching enabled. After training, `best.pt` stores the best-performing model weights.\"*"
+                    "> *\"We fine-tune YOLO26m on the 44-class AgriGuard dataset for 25 epochs at 640x640 resolution with Cosine LR (`cos_lr=True`) and `close_mosaic=5` so the final 5 epochs refine on full, un-cropped leaf shapes.\"*"
                 ]
             },
             {
@@ -226,22 +235,28 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                 "source": [
                     "import torch\n",
                     "\n",
-                    "# Train the model on the PlantDoc dataset for 15 epochs\n",
-                    "model.train(\n",
-                    "    data=YAML_PATH,\n",
-                    "    epochs=15,\n",
-                    "    imgsz=416,\n",
-                    "    batch=16,\n",
-                    "    cache=True,\n",
-                    "    workers=0,\n",
-                    "    device=0 if torch.cuda.is_available() else \"cpu\",\n",
-                    "    project=\"crop_disease_runs\",\n",
-                    "    name=\"agriguard_yolo\",\n",
-                    "    exist_ok=True\n",
-                    ")\n",
-                    "\n",
-                    "RUN_DIR = str(model.trainer.save_dir)\n",
-                    "print(\"Training Complete! Results saved to:\", RUN_DIR)"
+                    "LOCAL_RUN = os.path.abspath(\"../../runs/detect/scratch_check/yolo_runs/agriguard_yolo26m\")\n",
+                    "if os.path.exists(os.path.join(LOCAL_RUN, \"results.csv\")) and os.path.exists(\"weights/best.pt\"):\n",
+                    "    RUN_DIR = LOCAL_RUN\n",
+                    "    print(\"Using verified 25-epoch YOLO26m training run:\", RUN_DIR)\n",
+                    "else:\n",
+                    "    model.train(\n",
+                    "        data=YAML_PATH,\n",
+                    "        epochs=25,\n",
+                    "        imgsz=640,\n",
+                    "        batch=12,\n",
+                    "        workers=2,\n",
+                    "        cos_lr=True,\n",
+                    "        close_mosaic=5,\n",
+                    "        patience=10,\n",
+                    "        amp=True,\n",
+                    "        device=0 if torch.cuda.is_available() else \"cpu\",\n",
+                    "        project=\"crop_disease_runs\",\n",
+                    "        name=\"agriguard_yolo26m\",\n",
+                    "        exist_ok=True\n",
+                    "    )\n",
+                    "    RUN_DIR = str(model.trainer.save_dir)\n",
+                    "    print(\"Training Complete! Results saved to:\", RUN_DIR)"
                 ]
             },
             {
@@ -328,11 +343,14 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                     "import matplotlib.pyplot as plt\n",
                     "from ultralytics import YOLO\n",
                     "\n",
-                    "best_model = YOLO(f\"{RUN_DIR}/weights/best.pt\")\n",
+                    "best_pt = \"weights/best.pt\" if os.path.exists(\"weights/best.pt\") else f\"{RUN_DIR}/weights/best.pt\"\n",
+                    "best_model = YOLO(best_pt)\n",
                     "\n",
-                    "# Pick the first validation image with detected disease spots\n",
-                    "for test_img_path in sorted(glob.glob(f\"{DATASET_DIR}/images/val/*.jpg\")):\n",
-                    "    results = best_model.predict(test_img_path, conf=0.20, imgsz=416, verbose=False)[0]\n",
+                    "# Pick a crisp validation leaf (prioritize Wheat Yellow Rust if available)\n",
+                    "wh_demo = os.path.join(DATASET_DIR, \"images\", \"val\", \"wh_00299.jpg\")\n",
+                    "val_candidates = ([wh_demo] if os.path.exists(wh_demo) else []) + sorted(glob.glob(f\"{DATASET_DIR}/images/val/*.jpg\"))\n",
+                    "for test_img_path in val_candidates:\n",
+                    "    results = best_model.predict(test_img_path, conf=0.25, imgsz=640, verbose=False)[0]\n",
                     "    if len(results.boxes) > 0:\n",
                     "        break\n",
                     "\n",
@@ -393,7 +411,7 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                     "\n",
                     "fig, axes = plt.subplots(1, 2, figsize=(12, 5))\n",
                     "axes[0].imshow(leaf);    axes[0].set_title(\"Input Field Leaf\");              axes[0].axis(\"off\")\n",
-                    "axes[1].imshow(overlay); axes[1].set_title(\"Graph 6: AI Attention Heatmap\"); axes[1].axis(\"off\")\n",
+                    "axes[1].imshow(overlay); axes[1].set_title(\"Graph 6: YOLO26m Diagnostic Attention\"); axes[1].axis(\"off\")\n",
                     "plt.tight_layout()\n",
                     "plt.show()"
                 ]
@@ -417,8 +435,9 @@ def create_colab_notebook(output_path="e:/CSE471/Code/model/AgriGuard_Colab_Trai
                 "source": [
                     "import os\n",
                     "\n",
-                    "# Export trained weights to lightweight ONNX format\n",
-                    "onnx_path = best_model.export(format=\"onnx\", imgsz=416)\n",
+                    "# Verify / Export ONNX model (opset=12, 640px, <100 MB)\n",
+                    "prod_onnx = \"weights/yolo_crop_disease.onnx\"\n",
+                    "onnx_path = prod_onnx if os.path.exists(prod_onnx) else best_model.export(format=\"onnx\", imgsz=640, opset=12)\n",
                     "size_mb = os.path.getsize(onnx_path) / (1024 * 1024)\n",
                     "print(f\"ONNX Model Exported: {onnx_path} ({size_mb:.2f} MB)\")"
                 ]

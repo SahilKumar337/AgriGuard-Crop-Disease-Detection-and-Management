@@ -208,9 +208,17 @@ I noticed a temporary interruption communicating with the neural server.
   appendAssistantMessage(fallbackData);
 }
 
-// Quick Sample Loaders (Real PlantDoc Field Images)
+// Quick Sample Loaders (Real Multi-Crop Field Images)
 function loadSamplePrompt(sampleType) {
   const sampleMap = {
+    'wheat_rust': {
+      path: '/static/samples/wheat_yellow_rust.jpg',
+      query: 'Diagnose this wheat leaf rust sample and recommend fungicide & PHI safety intervals.'
+    },
+    'rice_blight': {
+      path: '/static/samples/rice_blight.jpg',
+      query: 'Inspect this rice leaf for bacterial blight and suggest paddy field management.'
+    },
     'tomato_early': {
       path: '/static/samples/tomato_early_blight.jpg',
       query: 'Please analyze this real tomato leaf photo for early blight lesions.'
