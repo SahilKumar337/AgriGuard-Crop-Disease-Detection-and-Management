@@ -474,15 +474,20 @@ def build_pptx(stats, assets):
         add_text(s5, sx, 2.04, 2.8, 0.26, sl, size=8.8, color=MUTED, bold=False, font=FONT_MONO, tracking=150)
 
     add_rule(s5, 0.80, 2.38, 11.73, 0.015, RULE)
-    add_pic_clean(s5, assets["specimens"], 0.80, 2.46, 11.73, 2.85)
-    add_rule(s5, 0.80, 5.40, 11.73, 0.015, RULE)
+    add_pic_clean(s5, assets["specimens"], 0.80, 2.44, 11.73, 2.75)
+    add_rule(s5, 0.80, 5.28, 11.73, 0.015, RULE)
 
-    add_text(
-        s5, 0.80, 5.52, 11.73, 1.30,
-        "Datasets Combined (and Why): We used real outdoor photos instead of laboratory studios so weather and soil backgrounds are handled naturally.\n"
-        "• PlantDoc Dataset (28 Classes): Apple, Bell Pepper, Blueberry, Cherry, Corn, Grape, Peach, Potato, Raspberry, Soybean, Squash, Strawberry, and Tomato.\n"
-        "• Wheat Combined Dataset (8 Classes) + Rice Leaf Dataset (8 Classes): Added Leaf, Yellow and Stem Rust, Septoria Blotch, Smut, Mildew, Blast, Blight, Brown Spot, Scald, Hispa, and Healthy leaves—with duplicates and unlabeled files strictly removed.",
-        size=11.3, color=SLATE
+    add_bullets(
+        s5, 0.80, 5.38, 11.73, 1.50,
+        [
+            ("1. PlantDoc (28 Classes — Official Public GitHub by Singh et al., 2020): ",
+             "Real outdoor photos for Apple, Bell Pepper, Blueberry, Cherry, Corn, Grape, Peach, Potato, Raspberry, Soybean, Squash, Strawberry, and Tomato."),
+            ("2. Wheat Disease Combined (8 Classes — Public Kaggle Repository: anshulnp2004/wheat-disease-combined-better): ",
+             "Added Healthy Wheat, Leaf Rust, Yellow Rust, Stem Rust, Powdery Mildew, Smut, Yellow Dwarf, and Septoria Leaf Blotch."),
+            ("3. Rice Leaf Annotated (8 Classes — Public Kaggle Repository: hadiurrahmannabil/rice-leaf-spot-disease-annotated-dataset): ",
+             "Added Bacterial Blight, Brown Spot, Leaf Blast, Neck Blast, Leaf Scald, Narrow Brown Spot, Hispa Pest, and Healthy Rice—all cleaned for duplicates."),
+        ],
+        size=10.6, space_after=4
     )
 
     # ==================== SLIDE 6: MODEL CHOICE AND WHY ====================
@@ -817,8 +822,8 @@ def build_html(stats, assets):
     <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px 0;">
       <img class="fig" src="{b64_spec}" alt="Real field crop leaf samples">
     </div>
-    <p style="font-size:13.5px;color:var(--slate);line-height:1.5;margin-bottom:6px;">
-      <strong>PlantDoc (28 Classes):</strong> Tomato, Potato, Corn, Apple, Grape, Bell Pepper, Squash, Strawberry, Cherry, Peach, Blueberry, Raspberry, and Soybean. <strong>Wheat Combined (8 Classes) + Rice Leaf Annotated (8 Classes):</strong> Rusts, Septoria Blotch, Smut, Mildew, Blast, Bacterial Blight, Brown Spot, Scald, Hispa, and Healthy—with unlabeled and duplicate split photos cleaned out.
+    <p style="font-size:12.8px;color:var(--slate);line-height:1.5;margin-bottom:6px;">
+      <strong>Sources:</strong> <strong>PlantDoc (28 Classes)</strong> from Official Public GitHub (pratikkayal / Singh et al., 2020); <strong>Wheat Combined (8 Classes)</strong> from Public Kaggle (anshulnp2004/wheat-disease-combined-better); <strong>Rice Leaf Annotated (8 Classes)</strong> from Public Kaggle (hadiurrahmannabil/rice-leaf-spot-disease-annotated-dataset)—strictly cleaned of unlabeled images and duplicate splits.
     </p>
     <div class="footer"><span>AgriGuard • Course CSE471 • Lovely Professional University</span><span>5 / 10</span></div>
   </section>
